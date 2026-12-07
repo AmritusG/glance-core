@@ -1,0 +1,85 @@
+# glance-core v0.9.8 Syphon row order, the home machine, 2026-12-07
+# server: cargo run --release -p glance-platform --example syphon_rows -- --name rows-<tag>-<fmt> --format <fmt> (1920x1080, rows 0..32 red on top)
+# client: uehr-probe (UEhr tools/uehr-probe, built 2026-12-03) grab --name rows-<tag>-<fmt> --client gl|metal --check none --frames 30 --timeout 10 --out <dir>
+# check:  python3 -I exact.py <dir>/first.png [mirror]; before = publish flipped:NO (v0.9.7), after = flipped:YES (v0.9.8)
+# Syphon.framework: UE:hr's ThirdParty copy (GLANCE_SYPHON_FRAMEWORK)
+
+## before rgba gl
+server: syphon_rows | rows-before-rgba
+client: gl
+frames received: 30/30  size: 1920x1080
+received fps: 56.13 over 30 frames
+frame time ms: min 3.30  p50 18.17  p95 19.91  p99 20.60  max 20.64
+before-rgba-gl/first.png: 1920x1080, 2073600 pixels differ from the picture upright
+before-rgba-gl/first.png: 1920x1080, 0 pixels differ from the picture mirrored
+before-rgba-gl/last.png: 1920x1080, 2073600 pixels differ from the picture upright
+before-rgba-gl/last.png: 1920x1080, 0 pixels differ from the picture mirrored
+
+## before rgba metal
+server: syphon_rows | rows-before-rgba
+client: metal
+frames received: 30/30  size: 1920x1080
+received fps: 53.31 over 30 frames
+frame time ms: min 3.91  p50 19.32  p95 20.54  p99 20.94  max 21.71
+before-rgba-metal/first.png: 1920x1080, 2073600 pixels differ from the picture upright
+before-rgba-metal/first.png: 1920x1080, 0 pixels differ from the picture mirrored
+before-rgba-metal/last.png: 1920x1080, 2073600 pixels differ from the picture upright
+before-rgba-metal/last.png: 1920x1080, 0 pixels differ from the picture mirrored
+
+## before bgra gl
+server: syphon_rows | rows-before-bgra
+client: gl
+frames received: 30/30  size: 1920x1080
+received fps: 54.41 over 30 frames
+frame time ms: min 7.16  p50 18.76  p95 20.38  p99 20.57  max 20.87
+before-bgra-gl/first.png: 1920x1080, 2073600 pixels differ from the picture upright
+before-bgra-gl/first.png: 1920x1080, 0 pixels differ from the picture mirrored
+before-bgra-gl/last.png: 1920x1080, 2073600 pixels differ from the picture upright
+before-bgra-gl/last.png: 1920x1080, 0 pixels differ from the picture mirrored
+
+## before bgra metal
+server: syphon_rows | rows-before-bgra
+client: metal
+frames received: 30/30  size: 1920x1080
+received fps: 54.73 over 30 frames
+frame time ms: min 9.50  p50 18.91  p95 20.17  p99 20.32  max 20.36
+before-bgra-metal/first.png: 1920x1080, 2073600 pixels differ from the picture upright
+before-bgra-metal/first.png: 1920x1080, 0 pixels differ from the picture mirrored
+before-bgra-metal/last.png: 1920x1080, 2073600 pixels differ from the picture upright
+before-bgra-metal/last.png: 1920x1080, 0 pixels differ from the picture mirrored
+
+## after rgba gl
+server: syphon_rows | rows-after-rgba
+client: gl
+frames received: 30/30  size: 1920x1080
+received fps: 50.29 over 30 frames
+frame time ms: min 16.83  p50 19.97  p95 20.44  p99 20.49  max 30.94
+after-rgba-gl/first.png: 1920x1080, 0 pixels differ from the picture upright
+after-rgba-gl/last.png: 1920x1080, 0 pixels differ from the picture upright
+
+## after rgba metal
+server: syphon_rows | rows-after-rgba
+client: metal
+frames received: 30/30  size: 1920x1080
+received fps: 54.66 over 30 frames
+frame time ms: min 8.18  p50 18.99  p95 20.42  p99 20.46  max 20.47
+after-rgba-metal/first.png: 1920x1080, 0 pixels differ from the picture upright
+after-rgba-metal/last.png: 1920x1080, 0 pixels differ from the picture upright
+
+## after bgra gl
+server: syphon_rows | rows-after-bgra
+client: gl
+frames received: 30/30  size: 1920x1080
+received fps: 55.19 over 30 frames
+frame time ms: min 9.25  p50 18.41  p95 19.93  p99 20.05  max 20.07
+after-bgra-gl/first.png: 1920x1080, 0 pixels differ from the picture upright
+after-bgra-gl/last.png: 1920x1080, 0 pixels differ from the picture upright
+
+## after bgra metal
+server: syphon_rows | rows-after-bgra
+client: metal
+frames received: 30/30  size: 1920x1080
+received fps: 53.66 over 30 frames
+frame time ms: min 14.10  p50 18.81  p95 20.14  p99 20.19  max 20.24
+after-bgra-metal/first.png: 1920x1080, 0 pixels differ from the picture upright
+after-bgra-metal/last.png: 1920x1080, 0 pixels differ from the picture upright

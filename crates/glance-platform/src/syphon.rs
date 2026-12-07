@@ -84,7 +84,13 @@ impl SyphonServer {
         b.as_bool()
     }
 
-    /// Publish `texture` (its whole area). Call after the frame that drew it was submitted on the same queue.
+    /// Publish `texture` (its whole area), rows top-down as wgpu draws them (row 0 on top): a client shows it upright.
+    /// Syphon's surfaces hold rows bottom-up (OpenGL order; GL hosts such as Arena draw surface row 0 at the bottom),
+    /// so the texture goes over as `flipped: YES`, which takes Syphon's render pass and reverses the rows on the GPU;
+    /// with `NO` the rows would go over as they are (a blit for BGRA, the render pass unflipped for RGBA) and the
+    /// picture would arrive upside down (v0.9.8, proven with uehr-probe's
+    /// GL and Metal clients: docs/handoffs/syphon-row-order.md). Call after the frame that drew it was submitted on
+    /// the same queue.
     pub fn publish(&self, texture: &wgpu::Texture) -> Result<(), String> {
         // SAFETY: the hal texture is read only while `texture` is borrowed; its MTLTexture goes to Syphon, which
         // copies it on the command buffer below before this returns its encoding.
@@ -94,7 +100,7 @@ impl SyphonServer {
         let region = NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(f64::from(texture.width()), f64::from(texture.height())));
         // SAFETY: Syphon's documented method; the texture and the command buffer live past the call; we commit it.
         unsafe {
-            let _: () = msg_send![&*self.server, publishFrameTexture: raw, onCommandBuffer: &*cb, imageRegion: region, flipped: Bool::NO];
+            let _: () = msg_send![&*self.server, publishFrameTexture: raw, onCommandBuffer: &*cb, imageRegion: region, flipped: Bool::YES];
         }
         cb.commit();
         Ok(())

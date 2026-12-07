@@ -1,15 +1,17 @@
 # glance-core CHECKPOINT
 
-Wave: library-codec (v0.9.7) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/macrate-rs_2026-12-07_codec-column-and-rating-keys_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave (kit-minos-check / v0.9.6) closed; its checkpoint is in git history.
+Wave: syphon-row-order (v0.9.8). Brief: ~/claude-handoffs/glance-core_2026-12-07_note-from-controlehr_syphon-row-order.md. Machine: the home machine. Previous wave (library-codec / v0.9.7) closed: pushed, CI green, tagged v0.9.7 by the macrate-rs session.
 
 ## DONE
-- CHANGE (glance-library only): each clip's codec label, read at index time from the header read the indexer already makes (`HeaderInfo.codec`, `VideoCodec::label`, `dxv_label` moved from MaCrate); `clip_codec` table created on first use (not a migration: grdb_migrations stays at Swift's 12); store set_codec / codec_clip_ids_under / codecs_by_clip_id, cell codec; the indexer backfills a missing codec once (diag `codec backfill under …`); `ClipSort::CodecAZ` ("codecAZ", "Codec (A → Z)") in SQL and the folder sort; version 0.9.7.
-- PROOF: tests/codec_labels.rs, tests/codec_store.rs (synthetic fixtures); gates (docs/data/library-codec/gates.txt) 5 / 6, tests 480 / 1 (the known files_swift_parity, clipS_ProRes 4444.mov missing).
-- HANDOFF: docs/handoffs/library-codec.md.
-- PUSHED 4933254 through tools/push-main.sh; CI on main green (lint, macos, windows; run 47924254365), path-guard green (run 47924254351). Tag v0.9.7 (annotated) on 4933254, pushed. MaCrate 0.18.0 pins it (macrate-rs).
+- PROOF BEFORE: glance's Syphon server published upside down for GL hosts. Example server crates/glance-platform/examples/syphon_rows.rs + uehr-probe grab --client gl|metal: every grab an exact vertical mirror (0 pixels off mirrored; RGBA and BGRA): docs/data/syphon-row-order/results.txt.
+- CHANGE: SyphonServer::publish passes flipped:YES (Syphon's render pass reverses the rows); the texture is expected top-down; version 0.9.8.
+- PROOF AFTER: the same 8 grabs upright, 0 pixels off (results.txt).
+- USERS: GlancEhr not affected (Amrit does not use Syphon in it; nothing to release). ControlEhr (pin v0.9.5, flips itself) got a note: ~/claude-handoffs/ControlEhr_2026-12-07_note-from-glance-core_syphon-flip-in-publish.md.
+- GATES: docs/data/syphon-row-order/gates.txt, 5 / 5 pass, tests 480 / 1 (the known files_swift_parity).
+- HANDOFF: docs/handoffs/syphon-row-order.md.
 
 ## NEXT
-- Nothing queued for this wave. Carried over: clipS_ProRes 4444.mov still missing from the test media folder (Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
+- Wave closed after: push through tools/push-main.sh, CI green, tag v0.9.8 and push it. Then nothing queued here; next core work is the Windows milestone (ROADMAP §7). Carried over: clipS_ProRes 4444.mov still missing from the test media folder (Amrit's call).
 
 ## STATE
 - Other sessions push to glance-core main from their own clones (GlancEhr's did, v0.9.0): `git fetch` and compare with origin/main before committing a version or tagging.

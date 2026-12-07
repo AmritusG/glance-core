@@ -1,0 +1,10 @@
+# glance-core v0.9.8 gates, the home machine, 2026-12-07 (GLANCE_TESTFILES set, GLANCE_REQUIRE_GPU=1)
+# cargo fmt --all --check; cargo clippy --workspace --all-targets --release -- -D warnings; cargo deny check; cargo build --release; tools/path-guard.sh check; cargo test --workspace --release --no-fail-fast
+FMT_OK
+CLIPPY_OK
+DENY_OK
+BUILD_OK
+GUARD_OK
+TEST_EXIT 101
+tests: passed 480 failed 1
+failed: files_swift_parity test_media_reads_as_swift_reads_it (182 != 183; clipS_ProRes 4444.mov missing from the test media folder, as v0.9.3-v0.9.7)
