@@ -1,14 +1,15 @@
 # glance-core CHECKPOINT
 
-Wave: library-codec (v0.9.7). Brief: ~/claude-handoffs/macrate-rs_2026-12-07_codec-column-and-rating-keys_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave (kit-minos-check / v0.9.6) closed; its checkpoint is in git history.
+Wave: library-codec (v0.9.7) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/macrate-rs_2026-12-07_codec-column-and-rating-keys_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave (kit-minos-check / v0.9.6) closed; its checkpoint is in git history.
 
 ## DONE
 - CHANGE (glance-library only): each clip's codec label, read at index time from the header read the indexer already makes (`HeaderInfo.codec`, `VideoCodec::label`, `dxv_label` moved from MaCrate); `clip_codec` table created on first use (not a migration: grdb_migrations stays at Swift's 12); store set_codec / codec_clip_ids_under / codecs_by_clip_id, cell codec; the indexer backfills a missing codec once (diag `codec backfill under …`); `ClipSort::CodecAZ` ("codecAZ", "Codec (A → Z)") in SQL and the folder sort; version 0.9.7.
 - PROOF: tests/codec_labels.rs, tests/codec_store.rs (synthetic fixtures); gates (docs/data/library-codec/gates.txt) 5 / 6, tests 480 / 1 (the known files_swift_parity, clipS_ProRes 4444.mov missing).
 - HANDOFF: docs/handoffs/library-codec.md.
+- PUSHED 4933254 through tools/push-main.sh; CI on main green (lint, macos, windows; run 47924254365), path-guard green (run 47924254351). Tag v0.9.7 (annotated) on 4933254, pushed. MaCrate 0.18.0 pins it (macrate-rs).
 
 ## NEXT
-- Push through tools/push-main.sh, CI green, tag v0.9.7 and push it; MaCrate 0.18.0 pins it (macrate-rs). Carried over: clipS_ProRes 4444.mov still missing from the test media folder (Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
+- Nothing queued for this wave. Carried over: clipS_ProRes 4444.mov still missing from the test media folder (Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
 
 ## STATE
 - Other sessions push to glance-core main from their own clones (GlancEhr's did, v0.9.0): `git fetch` and compare with origin/main before committing a version or tagging.
