@@ -1,6 +1,6 @@
 # glance-core CHECKPOINT
 
-Wave: kit-minos-check (v0.9.6). Brief: ~/claude-handoffs/macrate-rs_2026-12-07_launch-crash-macos15_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave (kit-rust-src-remap / v0.9.5) closed; its checkpoint is in git history.
+Wave: kit-minos-check (v0.9.6) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/macrate-rs_2026-12-07_launch-crash-macos15_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave (kit-rust-src-remap / v0.9.5) closed; its checkpoint is in git history.
 
 ## DONE
 - CAUSE: glance-library linked the system SQLite on macOS; rusqlite 0.41 binds sqlite3_set_clientdata (macOS 26+ in /usr/lib/libsqlite3), so MaCrate 0.17.3 (minos 14.0) stops at launch on macOS 14 / 15.
@@ -9,8 +9,11 @@ Wave: kit-minos-check (v0.9.6). Brief: ~/claude-handoffs/macrate-rs_2026-12-07_l
 - GATES (gates.txt): 5 / 6 green; tests 473 / 1 (the known files_swift_parity, clipS_ProRes 4444.mov missing).
 - HANDOFF: docs/handoffs/kit-minos-check.md.
 
+- PUSHED 89cb524 through tools/push-main.sh; CI on main green (lint, macos, windows; run 47870446467), path-guard green. Tag v0.9.6 (annotated) on 89cb524, pushed.
+- MaCrate 0.17.4 on v0.9.6 passes the gate (macrate-rs 2dcbdfa, docs/data/p5/gate-0.17.4.txt), released. Notes in the mailbox for glance-rs, cueglance-rs, glenc-rs (`<app>_2026-12-07_note-from-macrate-rs-kit-minos-check.md`: take tools/package/ at the next release; no release needed, their shipped binaries pass).
+
 ## NEXT
-- Push (tools/push-main.sh), CI green, tag v0.9.6; then macrate-rs pins it for 0.17.4. Notes to glance-rs, cueglance-rs, glenc-rs: take tools/package/ at the next release, run minos-sdk.sh once.
+- Nothing queued for this wave. Carried over: clipS_ProRes 4444.mov still missing from the test media folder (files_swift_parity; Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
 
 ## STATE
 - Other sessions push to glance-core main from their own clones (GlancEhr's did, v0.9.0): `git fetch` and compare with origin/main before committing a version or tagging.
