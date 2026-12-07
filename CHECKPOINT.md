@@ -1,6 +1,6 @@
 # glance-core CHECKPOINT
 
-Wave: syphon-row-order (v0.9.8). Brief: ~/claude-handoffs/glance-core_2026-12-07_note-from-controlehr_syphon-row-order.md. Machine: the home machine. Previous wave (library-codec / v0.9.7) closed: pushed, CI green, tagged v0.9.7 by the macrate-rs session.
+Wave: syphon-row-order (v0.9.8) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/glance-core_2026-12-07_note-from-controlehr_syphon-row-order.md. Machine: the home machine. Previous wave (library-codec / v0.9.7) closed: pushed, CI green, tagged v0.9.7 by the macrate-rs session.
 
 ## DONE
 - PROOF BEFORE: glance's Syphon server published upside down for GL hosts. Example server crates/glance-platform/examples/syphon_rows.rs + uehr-probe grab --client gl|metal: every grab an exact vertical mirror (0 pixels off mirrored; RGBA and BGRA): docs/data/syphon-row-order/results.txt.
@@ -8,10 +8,12 @@ Wave: syphon-row-order (v0.9.8). Brief: ~/claude-handoffs/glance-core_2026-12-07
 - PROOF AFTER: the same 8 grabs upright, 0 pixels off (results.txt).
 - USERS: GlancEhr not affected (Amrit does not use Syphon in it; nothing to release). ControlEhr (pin v0.9.5, flips itself) got a note: ~/claude-handoffs/ControlEhr_2026-12-07_note-from-glance-core_syphon-flip-in-publish.md.
 - GATES: docs/data/syphon-row-order/gates.txt, 5 / 5 pass, tests 480 / 1 (the known files_swift_parity).
-- HANDOFF: docs/handoffs/syphon-row-order.md.
+- HANDOFF: docs/handoffs/syphon-row-order.md; mailbox ~/claude-handoffs/glance-core_2026-12-07_syphon-row-order-result.md.
+- PUSHED f9b3931 through tools/push-main.sh (from a clean temporary clone: another session's uncommitted glance-library edits are in this tree); CI on main green (lint, macos, windows; run 47931812541), path-guard green (run 47931812578). Tag v0.9.8 (annotated) on f9b3931, pushed.
+- SWEPT: freed_mb=5,205.0 trash_mb=0.0 (target/).
 
 ## NEXT
-- Wave closed after: push through tools/push-main.sh, CI green, tag v0.9.8 and push it. Then nothing queued here; next core work is the Windows milestone (ROADMAP §7). Carried over: clipS_ProRes 4444.mov still missing from the test media folder (Amrit's call).
+- Nothing queued for this wave. ControlEhr drops its own flip when it moves to v0.9.8 (its note). Carried over: clipS_ProRes 4444.mov still missing from the test media folder (Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
 
 ## STATE
 - Other sessions push to glance-core main from their own clones (GlancEhr's did, v0.9.0): `git fetch` and compare with origin/main before committing a version or tagging.
