@@ -494,8 +494,7 @@ impl Indexer {
                 let info = extract_info(Path::new(&clip.path));
                 let row = self.make_row(clip, &hash, sidecar, &info);
                 let tags = sidecar.map(|s| s.tags.clone()).unwrap_or_default();
-                let _ = self.db(|db| db.upsert(&row, &tags));
-                let _ = self.db(|db| db.set_codec(&hash.clip_id, &info.stored_codec()));
+                let _ = self.db(|db| db.upsert_with_codec(&row, &tags, &info.stored_codec()));
                 seen.insert(skey(&clip.path));
                 if let Some(old_rows) = rows_by_clip_id.get(hash.clip_id.as_str()) {
                     for old in old_rows {
@@ -559,6 +558,9 @@ impl Indexer {
         }
         let (mut extracted, mut rates_found, mut rates_none, mut sizes_found, mut sizes_none) = (0, 0, 0, 0, 0);
         let (mut codecs_found, mut codecs_none) = (0, 0);
+        // MaCrate 0.18: the codecs read here, written in one transaction after the reads (one journal commit, not one
+        // per clip: the first launch after the upgrade reads every clip's).
+        let mut codecs: Vec<(String, String)> = Vec::new();
         let next = Mutex::new(0usize);
         let (tx, rx) = std::sync::mpsc::channel::<(usize, HeaderInfo)>();
         std::thread::scope(|s| {
@@ -607,7 +609,7 @@ impl Indexer {
                     }
                 }
                 if item.needs_codec {
-                    let _ = self.db(|db| db.set_codec(&item.clip_id, &info.stored_codec()));
+                    codecs.push((item.clip_id.clone(), info.stored_codec()));
                     if info.codec.is_some() {
                         codecs_found += 1;
                     } else {
@@ -616,6 +618,7 @@ impl Indexer {
                 }
             }
         });
+        let _ = self.db(|db| db.set_codecs(&codecs));
         // Swift's lines count the items that needed a duration, rate or size (a codec-only item is not Swift's).
         let n = items.iter().filter(|i| i.needs_duration || i.needs_frame_rate || i.needs_video_size).count();
         if codecs_found + codecs_none > 0 {

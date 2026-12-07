@@ -1,5 +1,16 @@
 # glance-core CHECKPOINT
 
+Wave: library-codec-writes (v0.9.9) — IN PROGRESS 2026-12-07. Brief: ~/claude-handoffs/macrate-rs_2026-12-07_codec-column-and-rating-keys_brief.md (run from the macrate-rs session). Machine: the home machine. Previous waves: syphon-row-order (v0.9.8, below), library-codec (v0.9.7, git history).
+
+## DONE
+- CAUSE: v0.9.7 committed each new row's codec separately (and the backfill once per clip): twice the journal commits per new row (MaCrate's 18,000-clip first index 77.1 s vs 54.7 s on v0.9.6, medians of 3).
+- CHANGE: MetadataStore::upsert_with_codec (one transaction with Swift's upsert), set_codecs (the backfill's codecs in one transaction); version 0.9.9.
+- GATES: docs/data/library-codec-writes/gates.txt 5 / 6, tests 480 / 1 (the known files_swift_parity). HANDOFF: docs/handoffs/library-codec-writes.md.
+
+## NEXT
+- Push through tools/push-main.sh, CI green, tag v0.9.9; MaCrate 0.18.0 pins it.
+
+---
 Wave: syphon-row-order (v0.9.8) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/glance-core_2026-12-07_note-from-controlehr_syphon-row-order.md. Machine: the home machine. Previous wave (library-codec / v0.9.7) closed: pushed, CI green, tagged v0.9.7 by the macrate-rs session.
 
 ## DONE

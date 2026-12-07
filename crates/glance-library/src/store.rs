@@ -149,6 +149,9 @@ type MountedVolumes = Box<dyn Fn() -> BTreeSet<String> + Send>;
 type Clock = Box<dyn Fn() -> f64 + Send>;
 
 /// MaCrate's library database (`MetadataStore`).
+/// Insert or update one content id's codec label (MaCrate 0.18's `clip_codec`).
+const CODEC_UPSERT: &str = "INSERT INTO clip_codec (clip_id, codec, updated_at) VALUES (?, ?, ?)\nON CONFLICT(clip_id) DO UPDATE SET codec = excluded.codec, updated_at = excluded.updated_at";
+
 pub struct MetadataStore {
     conn: Connection,
     mounted_volumes: MountedVolumes,
@@ -341,6 +344,18 @@ impl MetadataStore {
     /// `upsert(_:tags:)`: insert the row, or update every mapped column of the row at its path (never a REPLACE, so
     /// `dismissed_at` and the rowid stay), replace its tags, and rewrite its FTS row.
     pub fn upsert(&mut self, row: &ClipRow, tags: &[String]) -> Result<()> {
+        self.upsert_with(row, tags, None)
+    }
+
+    /// [`upsert`](Self::upsert) and the row's codec label (MaCrate 0.18) in the same transaction: the indexer's write
+    /// of a new row costs one journal commit, as in Swift.
+    pub fn upsert_with_codec(&mut self, row: &ClipRow, tags: &[String], codec: &str) -> Result<()> {
+        self.ensure_codec_table()?;
+        self.upsert_with(row, tags, Some(codec))
+    }
+
+    fn upsert_with(&mut self, row: &ClipRow, tags: &[String], codec: Option<&str>) -> Result<()> {
+        let now = self.now();
         let tx = self.conn.transaction()?;
         tx.execute(
             "INSERT INTO \"clips\" (\"clip_id\", \"current_path\", \"file_size\", \"file_mtime\", \"rating\", \"bpm\", \"mood\", \
@@ -377,6 +392,9 @@ impl MetadataStore {
             tx.execute("INSERT INTO clip_tags (current_path, tag) VALUES (?, ?)", params![row.current_path, tag])?;
         }
         upsert_search_row(&tx, row, tags)?;
+        if let Some(codec) = codec {
+            tx.execute(CODEC_UPSERT, params![row.clip_id, codec, now])?;
+        }
         tx.commit()?;
         Ok(())
     }
@@ -701,12 +719,22 @@ impl MetadataStore {
 
     /// Record a content id's codec label (`""`: read, none), creating `clip_codec` on first use.
     pub fn set_codec(&mut self, clip_id: &str, codec: &str) -> Result<()> {
+        self.set_codecs(&[(clip_id.to_string(), codec.to_string())])
+    }
+
+    /// Record many (content id, codec label) pairs in one transaction (the indexer's backfill).
+    pub fn set_codecs(&mut self, codecs: &[(String, String)]) -> Result<()> {
+        if codecs.is_empty() {
+            return Ok(());
+        }
         self.ensure_codec_table()?;
         let now = self.now();
-        self.execute_one(
-            "INSERT INTO clip_codec (clip_id, codec, updated_at) VALUES (?, ?, ?)\nON CONFLICT(clip_id) DO UPDATE SET codec = excluded.codec, updated_at = excluded.updated_at",
-            &[&clip_id, &codec, &now],
-        )
+        let tx = self.conn.transaction()?;
+        for (clip_id, codec) in codecs {
+            tx.execute(CODEC_UPSERT, params![clip_id, codec, now])?;
+        }
+        tx.commit()?;
+        Ok(())
     }
 
     /// The content ids of the rows under `prefix/` whose codec is recorded (the indexer reads the others' headers).
