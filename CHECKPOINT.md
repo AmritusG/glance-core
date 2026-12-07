@@ -1,14 +1,16 @@
 # glance-core CHECKPOINT
 
-Wave: library-codec-writes (v0.9.9) — IN PROGRESS 2026-12-07. Brief: ~/claude-handoffs/macrate-rs_2026-12-07_codec-column-and-rating-keys_brief.md (run from the macrate-rs session). Machine: the home machine. Previous waves: syphon-row-order (v0.9.8, below), library-codec (v0.9.7, git history).
+Wave: library-codec-writes (v0.9.9) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/macrate-rs_2026-12-07_codec-column-and-rating-keys_brief.md (run from the macrate-rs session). Machine: the home machine. Previous waves: syphon-row-order (v0.9.8, below), library-codec (v0.9.7, git history).
 
 ## DONE
 - CAUSE: v0.9.7 committed each new row's codec separately (and the backfill once per clip): twice the journal commits per new row (MaCrate's 18,000-clip first index 77.1 s vs 54.7 s on v0.9.6, medians of 3).
 - CHANGE: MetadataStore::upsert_with_codec (one transaction with Swift's upsert), set_codecs (the backfill's codecs in one transaction); version 0.9.9.
 - GATES: docs/data/library-codec-writes/gates.txt 5 / 6, tests 480 / 1 (the known files_swift_parity). HANDOFF: docs/handoffs/library-codec-writes.md.
 
+- PUSHED a137cda through tools/push-main.sh; CI on main green (lint, macos, windows; run 47935112154), path-guard green (run 47935111998). Tag v0.9.9 (annotated) on a137cda, pushed. MaCrate 0.18.0 pins it.
+
 ## NEXT
-- Push through tools/push-main.sh, CI green, tag v0.9.9; MaCrate 0.18.0 pins it.
+- Nothing queued for this wave. Carried over: clipS_ProRes 4444.mov missing from the test media folder (Amrit's call).
 
 ---
 Wave: syphon-row-order (v0.9.8) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/glance-core_2026-12-07_note-from-controlehr_syphon-row-order.md. Machine: the home machine. Previous wave (library-codec / v0.9.7) closed: pushed, CI green, tagged v0.9.7 by the macrate-rs session.
@@ -27,6 +29,7 @@ Wave: syphon-row-order (v0.9.8) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/
 - Nothing queued for this wave. ControlEhr drops its own flip when it moves to v0.9.8 (its note). Carried over: clipS_ProRes 4444.mov still missing from the test media folder (Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
 
 ## STATE
+- SWEEP (cc-kit SessionEnd dry run, 2026-12-07 23:35): 2,150.1 MB regenerable + 0.0 MB uncited evidence left in this repo's paths; last `sweep --apply`: 2026-12-07 23:07. Repo busy: pid 74224 zsh: cwd ~/Documents/claude/native-builds/rust/glance-core. Run `sweep` to list, `sweep --apply` at CLOSE.
 - Other sessions push to glance-core main from their own clones (GlancEhr's did, v0.9.0): `git fetch` and compare with origin/main before committing a version or tagging.
 - glance-core, DXVKit-Plus and glenc-public are PUBLIC; the old history is only in the private bundles (~/claude-handoffs/backups/<repo>/<repo>_pre-scrub_2026-11-21.bundle). Never push a bundle.
 - Gates on the home machine: set GLANCE_TESTFILES to the test media folder, GLANCE_REQUIRE_GPU=1; `tools/path-guard.sh check` is a gate.
