@@ -1,0 +1,17 @@
+# The SDKs on the home machine: libsqlite3.tbd per SDK (count of _sqlite3_set_clientdata, current-version)
+MacOSX14.0.sdk: set_clientdata 0, current-version: 349.1
+MacOSX15.4.sdk: set_clientdata 0, current-version: 360.1
+MacOSX26.5.sdk: set_clientdata 1, current-version: 382
+MacOSX27.0.sdk: set_clientdata 1, current-version: 406
+MacOSX27.2.sdk: set_clientdata 1, current-version: 408
+# ld -arch arm64 -platform_version macos 14.0 <sdk> -syslibroot <sdk> <sdk>/usr/lib/libsqlite3.tbd -u _sqlite3_set_clientdata
+MacOSX14.0.sdk: ld exit 1
+MacOSX15.4.sdk: ld exit 1
+MacOSX26.5.sdk: ld exit 0
+MacOSX27.0.sdk: ld exit 0
+MacOSX27.2.sdk: ld exit 0
+# the 14.0 SDK package (minos-sdk.sh)
+product 042-32697 of Apple's macOS 14 software-update catalog ("Command Line Tools beta 7 for Xcode" 15.0, posted 2023-08-22), CLTools_macOSNMOS_SDK.pkg, 57585554 bytes, sha256 fa3eb19eceab6d27a3ff55860f6e7753bec8193845d03787fce9735e7efb7dc9, pkgutil: signed Apple Software; SystemVersion 14.0 (23A5326c)
+  "CanonicalName" => "macosx14.0"
+  "MaximumDeploymentTarget" => "14.0.99"
+  "Version" => "14.0"

@@ -1,0 +1,18 @@
+# MaCrate 0.17.3's source (macrate-rs a6d7c70, glance-core v0.9.3, system SQLite) built by this kit's bundle.sh (with minos-check.sh), 2026-12-07T16:45:02Z, the home machine
+# the bundle.sh output without the Compiling lines and rust-objcopy's known libLLVM note (cargo's own strip; the kit's strip -S runs)
+==> toolchain: rustc 1.100.0 (0ef1bc386 2026-11-09)
+==> release profile: lto fat, codegen-units 1, opt-level 3
+==> cargo build --release --target aarch64-apple-darwin -p macrate 
+
+==> cargo build --release --target x86_64-apple-darwin -p macrate (RUSTFLAGS -C target-cpu=x86-64-v3 + path remaps)
+
+==> assembling <scratch>/stage/s0173/MaCrate.app
+path-guard: clean - MaCrate.app (6 objects, 31859381 bytes)
+  x86_64: FAIL _sqlite3_set_clientdata (from /usr/lib/libsqlite3.dylib): not in macOS 14.0
+  x86_64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 31 libraries, 548 non-weak symbols checked
+  arm64: FAIL _sqlite3_set_clientdata (from /usr/lib/libsqlite3.dylib): not in macOS 14.0
+  arm64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 31 libraries, 547 non-weak symbols checked
+minos-check: <scratch>/stage/s0173/MaCrate.app/Contents/MacOS/MaCrate needs what its minos does not have (above)
+kit: the binary needs a system symbol or library newer than macOS 14.0 (above)
+exit 1
+# the binary it built: sha256 754cb6c009a10d4fade2b715230d3912cca9e5ca8829c5c7917b0565f932ec68 (released 0.17.3: 1eac17c1023878bf7f70a63a37f2ea60d599fdbc78da8a253f97ba55409f21ef)

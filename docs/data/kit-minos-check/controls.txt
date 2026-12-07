@@ -1,0 +1,33 @@
+# controls: C programs built here with -mmacosx-version-min=14.0 (sources below), 2026-12-07T16:43:23Z
+# strong.c: calls CFAllocatorAllocateTyped (CoreFoundation, macOS 15+) declared without availability; weak.c: the same declared weak_import
+# fw: -framework AccessoryAccess (not in macOS 14); fwweak: -weak_framework AccessoryAccess
+## strong
+(undefined) external _CFAllocatorAllocateTyped (from CoreFoundation)
+  x86_64: FAIL _CFAllocatorAllocateTyped (from /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation): not in macOS 14.0
+  x86_64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 2 libraries, 1 non-weak symbols checked
+  arm64: FAIL _CFAllocatorAllocateTyped (from /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation): not in macOS 14.0
+  arm64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 2 libraries, 1 non-weak symbols checked
+minos-check: <scratch>/ldtest/strong needs what its minos does not have (above)
+exit 1
+## weak
+(undefined) weak external _CFAllocatorAllocateTyped (from CoreFoundation)
+  x86_64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 2 libraries, 0 non-weak symbols checked
+  arm64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 2 libraries, 0 non-weak symbols checked
+minos-check: OK (<scratch>/ldtest/weak)
+exit 0
+## fw
+  arm64: FAIL /System/Library/Frameworks/AccessoryAccess.framework/Versions/A/AccessoryAccess: not in macOS 14.0's SDK
+  arm64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 1 libraries, 0 non-weak symbols checked
+minos-check: <scratch>/ldtest/fw needs what its minos does not have (above)
+exit 1
+## fwweak
+  arm64: weak /System/Library/Frameworks/AccessoryAccess.framework/Versions/A/AccessoryAccess: not in macOS 14.0 (loaded weakly: allowed)
+  arm64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 1 libraries, 0 non-weak symbols checked
+minos-check: OK (<scratch>/ldtest/fwweak)
+exit 0
+## strong.c
+#include <stddef.h>
+typedef const void *CFAllocatorRef;
+typedef unsigned long long CFTypeID;
+extern void *CFAllocatorAllocateTyped(CFAllocatorRef, long, unsigned long long, unsigned long);
+int main(void) { return CFAllocatorAllocateTyped(NULL, 16, 0, 0) == NULL; }

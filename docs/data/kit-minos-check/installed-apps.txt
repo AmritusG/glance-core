@@ -1,0 +1,23 @@
+# minos-check.sh over the four apps as shipped and installed (/Applications), 2026-12-07T16:43:13Z, the home machine, MacOSX14.0.sdk from minos-sdk.sh
+## MaCrate 0.17.3, binary sha256 1eac17c1023878bf…
+  x86_64: FAIL _sqlite3_set_clientdata (from /usr/lib/libsqlite3.dylib): not in macOS 14.0
+  x86_64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 31 libraries, 548 non-weak symbols checked
+  arm64: FAIL _sqlite3_set_clientdata (from /usr/lib/libsqlite3.dylib): not in macOS 14.0
+  arm64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 31 libraries, 547 non-weak symbols checked
+minos-check: /Applications/MaCrate.app/Contents/MacOS/MaCrate needs what its minos does not have (above)
+exit 1
+## Glance 0.19.3, binary sha256 80e0f520ce7d1857…
+  x86_64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 30 libraries, 376 non-weak symbols checked
+  arm64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 30 libraries, 375 non-weak symbols checked
+minos-check: OK (/Applications/Glance.app/Contents/MacOS/Glance)
+exit 0
+## CueGlance 1.5.3, binary sha256 f86c271c4e3f3d57…
+  x86_64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 30 libraries, 376 non-weak symbols checked
+  arm64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 30 libraries, 375 non-weak symbols checked
+minos-check: OK (/Applications/CueGlance.app/Contents/MacOS/CueGlance)
+exit 0
+## GlEnc 1.8.3, binary sha256 9d804b95b89dc72f…
+  x86_64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 30 libraries, 421 non-weak symbols checked
+  arm64: minos 14.0, SDK MacOSX14.0.sdk (14.0): 30 libraries, 420 non-weak symbols checked
+minos-check: OK (/Applications/GlEnc.app/Contents/MacOS/GlEnc)
+exit 0

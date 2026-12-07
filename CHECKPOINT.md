@@ -1,22 +1,16 @@
 # glance-core CHECKPOINT
 
-Wave: kit-rust-src-remap (v0.9.5). Brief: ~/claude-handoffs/glance-core_2026-11-22_from-glancehr_kit-rust-src-remap.md (from GlancEhr 1.0.4, its commit 6a7bc7b). CLOSED 2026-11-22. Machine: the core's home machine. Previous wave (serde-float-roundtrip / v0.9.4) closed; its checkpoint is in git history.
+Wave: kit-minos-check (v0.9.6). Brief: ~/claude-handoffs/macrate-rs_2026-12-07_launch-crash-macos15_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave (kit-rust-src-remap / v0.9.5) closed; its checkpoint is in git history.
 
 ## DONE
-- READ: GlancEhr's tools/package/bundle.sh on its main (gh api, read-only): `rust_src="$("$bin_dir/rustc" --print sysroot)/lib/rustlib/src/rust"` and `--remap-path-prefix=$rust_src=/rustc/src` appended to remap. Not taken: its ENTITLEMENTS-required lib.sh and RESOURCES / FRAMEWORKS slots.
-- FOUND: the kit's toolchain (rustup stable 1.100.0) has no rust-src at the moment (components file changed 2026-11-22 18:18, after the brief's 13:56 install); Homebrew's 1.99.1 has it but no x86_64 std, so the kit never uses it. The proof runs on a scrap copy of the toolchain with rust-src-1.100.0 (static.rust-lang.org, sha256 OK) added, KIT_TOOLCHAIN_BIN pointing at it; the shared toolchain is not touched.
-- CHANGE: tools/package/bundle.sh (rust_src + remap, comment as GlancEhr's), README's bundle.sh line; workspace version 0.9.5 (version + lock).
-- PROOF (docs/data/kit-rust-src-remap/): glance-sample by the kit, rust-src toolchain copy. Before (ead07ca worktree): refused, 82 $HOME paths, all under <toolchain>/lib/rustlib/src/rust/. After: path-guard clean, 0 $HOME, the 82 now /rustc/src/library/... Control (changed kit, rustup stable without rust-src): clean, 0 $HOME.
-- GATES (gates.txt): fmt, clippy, deny, build, path-guard green; tests 473 passed / 1 failed (files_swift_parity, clipS_ProRes 4444.mov missing; as v0.9.4).
-- HANDOFF: docs/handoffs/kit-rust-src-remap.md. Scrap swept to the Trash (22 378 files, 9.1 GB).
-
-- VERIFIER (cc-kit:verifier): 24 CONFIRMED; UNPROVEN only for what left with the scrap folder (the before run's kit revision, the dropped first attempt, the variables on the --no-fail-fast run; all three named in the handoff) and the then-pending tag / notes / mailbox copy; WRONG only for this file's then-stale NEXT (push already done).
-- Pushed 4f0c3d4 through tools/push-main.sh (path-guard green on guard/4f0c3d4eab1c and main); CI on main green: lint, macos, windows (run 45067716481), path-guard (45067716587). Tag v0.9.5 (annotated) on 4f0c3d4, pushed.
-- Notes in the mailbox: glance-rs, cueglance-rs, glenc-rs, macrate-rs (`<app>_2026-11-22_note-from-glance-core-kit-rust-src-remap.md`: cp -Rp tools/package/ at the next release; no pin change). GlancEhr already has the change (6a7bc7b).
-- Wave closed 2026-11-22. Result: ~/claude-handoffs/glance-core_2026-11-22_kit-rust-src-remap-result.md.
+- CAUSE: glance-library linked the system SQLite on macOS; rusqlite 0.41 binds sqlite3_set_clientdata (macOS 26+ in /usr/lib/libsqlite3), so MaCrate 0.17.3 (minos 14.0) stops at launch on macOS 14 / 15.
+- CHANGE: glance-library rusqlite "bundled" on every target; tools/package/minos-check.sh (ld -u per library against MacOSX<minos>.sdk's .tbd) run by bundle.sh; tools/package/minos-sdk.sh (Apple's CLT 15.0 beta 7 SDK package, pinned, Apple-signed, into ~/Library/Developer/glance-kit/SDKs); README; serde_json 1.0.157 (RUSTSEC-2026-0649 / -0650); version 0.9.6.
+- PROOF (docs/data/kit-minos-check/): shipped MaCrate 0.17.3 FAILS (set_clientdata only), Glance 0.19.3 / CueGlance 1.5.3 / GlEnc 1.8.3 PASS; controls strong FAIL / weak PASS / new framework FAIL / weak framework PASS; 0.17.3's source rebuilt by the kit stops at the gate.
+- GATES (gates.txt): 5 / 6 green; tests 473 / 1 (the known files_swift_parity, clipS_ProRes 4444.mov missing).
+- HANDOFF: docs/handoffs/kit-minos-check.md.
 
 ## NEXT
-- Nothing queued for this wave. Carried over: clipS_ProRes 4444.mov is still missing from the test media folder (files_swift_parity red on the home machine; Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
+- Push (tools/push-main.sh), CI green, tag v0.9.6; then macrate-rs pins it for 0.17.4. Notes to glance-rs, cueglance-rs, glenc-rs: take tools/package/ at the next release, run minos-sdk.sh once.
 
 ## STATE
 - Other sessions push to glance-core main from their own clones (GlancEhr's did, v0.9.0): `git fetch` and compare with origin/main before committing a version or tagging.

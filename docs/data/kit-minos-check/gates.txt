@@ -1,0 +1,18 @@
+# Gates, kit-minos-check (v0.9.6), 2026-12-07T16:44:19Z, the home machine, GLANCE_TESTFILES set, GLANCE_REQUIRE_GPU=1; serde_json 1.0.157 (RUSTSEC-2026-0649 / -0650 on 1.0.154 failed deny on the first run)
+### fmt	rc=0
+### clippy	rc=0
+### test	rc=101
+### deny	rc=0
+### build	rc=0
+### path-guard	rc=0
+# deny:
+advisories ok, bans ok, licenses ok, sources ok
+# path-guard:
+path-guard: clean - the hook is installed; the working tree (1432 objects, 7554337 bytes)
+# cargo test --workspace --release --no-fail-fast, summary
+total: passed 473 failed 1 ignored 0
+# the failure (known since v0.9.3: clipS_ProRes 4444.mov not in the test media folder):
+thread 'test_media_reads_as_swift_reads_it' (<tid>) panicked at crates/glance-library/tests/files_swift_parity.rs:295:5:
+assertion `left == right` failed: every file Swift read is there
+  left: 182
+ right: 183

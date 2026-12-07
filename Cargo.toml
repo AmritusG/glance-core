@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.9.5"
+version = "0.9.6"
 edition = "2024"
 # Same floor as DXVKit Plus (let-chains, edition 2024).
 rust-version = "1.95"
@@ -58,7 +58,8 @@ cpal = "0.18.2"
 rubato = "5.1.0"
 # SHA-256 for the clip key (RustCrypto, MIT OR Apache-2.0).
 sha2 = "0.11"
-# SQLite (MaCrate's library): rusqlite, MIT. macOS links the system SQLite; other targets add "bundled".
+# SQLite (MaCrate's library): rusqlite, MIT; glance-library adds "bundled" on every target (v0.9.6: SQLite's own
+# amalgamation compiled in, nothing taken from /usr/lib/libsqlite3).
 rusqlite = "0.41"
 uuid = { version = "1", features = ["v4"] }
 # Unicode NFC / NFD / NFKD for MaCrate's path and name rules. Pinned: 0.1.25 is MIT OR Apache-2.0; 0.1.26

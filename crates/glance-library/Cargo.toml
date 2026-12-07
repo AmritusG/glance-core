@@ -22,11 +22,10 @@ sha2 = { workspace = true }
 uuid = { workspace = true }
 unicode-normalization = { workspace = true }
 
-# The system SQLite on macOS (what Swift MaCrate's GRDB links; FTS5 is compiled in), SQLite's own amalgamation
-# elsewhere (FTS5 enabled by rusqlite's bundled build).
-[target.'cfg(target_os = "macos")'.dependencies]
-rusqlite = { workspace = true }
-[target.'cfg(not(target_os = "macos"))'.dependencies]
+# SQLite's own amalgamation, compiled in on every target (rusqlite's "bundled": libsqlite3-sys's copy, FTS5 enabled).
+# Not the system SQLite on macOS (v0.9.6): rusqlite 0.41 calls sqlite3_set_clientdata (SQLite 3.44), which
+# /usr/lib/libsqlite3.dylib exports only from macOS 26, so MaCrate 0.17.3 (minos 14.0) stopped at launch on macOS 14
+# and 15. The file format is SQLite's, the same either way (Swift MaCrate's GRDB database is read and written as before).
 rusqlite = { workspace = true, features = ["bundled"] }
 
 [dev-dependencies]
