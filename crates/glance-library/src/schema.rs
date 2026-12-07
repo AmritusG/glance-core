@@ -206,6 +206,17 @@ const V12: &[&str] = &["CREATE TABLE clip_alpha (
     updated_at REAL NOT NULL
 );"];
 
+/// MaCrate 0.18's codec label per content id (the header read's [`crate::header::VideoCodec::label`]; `""` = read,
+/// none). Not one of Swift's migrations and not recorded in `grdb_migrations`: created on first use
+/// ([`crate::MetadataStore::set_codec`], the codec sort), so a library is schema-identical to Swift's until a codec is
+/// written. Swift MaCrate 0.16.4 and GRDB never read it; iCrate does not open the database at all. Keyed like Swift's
+/// own `clip_alpha`: a renamed or moved file keeps its codec, the same content at two paths shares it.
+pub const CLIP_CODEC_DDL: &str = "CREATE TABLE IF NOT EXISTS clip_codec (
+    clip_id TEXT PRIMARY KEY,
+    codec TEXT NOT NULL,
+    updated_at REAL NOT NULL
+)";
+
 /// What running the migrations did.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct MigrationReport {

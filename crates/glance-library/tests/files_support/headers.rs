@@ -277,6 +277,74 @@ pub fn cases() -> Vec<(String, Vec<u8>)> {
     out
 }
 
+/// A DXV3 packet with a valid header for a variant tag (`DXT1`, `DXT5`, `YCG6`, `YG10`, written little-endian).
+pub fn dxv3_packet(tag: &[u8; 4]) -> Vec<u8> {
+    let payload = vec![0x5Au8; 64];
+    let mut le = *tag;
+    le.reverse();
+    [&le[..], &[4, 0, 1, 0], &(payload.len() as u32).to_le_bytes(), &payload].concat()
+}
+
+/// A legacy DXV (DXDI) packet: the payload size in the low 24 bits, type bits 0x80 (stored) and 0x40 (DXT5).
+pub fn dxv_legacy_packet(alpha: bool) -> Vec<u8> {
+    let payload = vec![0x5Au8; 64];
+    let ty: u32 = 0x80 | if alpha { 0x40 } else { 0 };
+    [&((ty << 24) | payload.len() as u32).to_le_bytes()[..], &payload].concat()
+}
+
+/// The codec cases (file name, bytes, the label the header gives): every DXV variant, every HAP FourCC, ProRes,
+/// H.264, HEVC and the other named FourCCs, an unnamed FourCC, an audio track before the video, and files with no
+/// QuickTime video track (no codec).
+pub fn codec_cases() -> Vec<(String, Vec<u8>, &'static str)> {
+    let mut out: Vec<(String, Vec<u8>, &'static str)> = Vec::new();
+    let mut add = |name: &str, track: Track, label: &'static str| out.push((name.to_string(), Movie::of(vec![track]).bytes(), label));
+    for (tag, label) in [(b"DXT1", "DXV3"), (b"DXT5", "DXV3 alpha"), (b"YCG6", "DXV3 HQ"), (b"YG10", "DXV3 HQ alpha")] {
+        add(&format!("dxv3-{}.mov", String::from_utf8_lossy(tag).to_lowercase()), video(b"DXD3", 640, 360, 4, &dxv3_packet(tag)), label);
+    }
+    // A literal `DXV3` FourCC (Resolume writes `DXD3`) is not demuxed as DXV: the FourCC's name, as the preview shows.
+    add("dxv3-literal.mov", video(b"DXV3", 640, 360, 4, &dxv3_packet(b"YCG6")), "DXV3");
+    add("dxv3-dxd4.mov", video(b"DXD4", 640, 360, 4, &dxv3_packet(b"DXT5")), "DXV3 alpha");
+    add("dxv1.mov", video(b"DXDI", 640, 360, 4, &dxv_legacy_packet(false)), "DXV1");
+    add("dxv1-alpha.mov", video(b"DXDI", 640, 360, 4, &dxv_legacy_packet(true)), "DXV1 alpha");
+    // A DXV track whose first packet states no variant: the FourCC's name.
+    add("dxv-bad-packet.mov", video(b"DXD3", 640, 360, 4, &[0xFF; 8]), "DXV3");
+    for (cc, label) in [
+        (b"Hap1", "HAP"),
+        (b"Hap5", "HAP Alpha"),
+        (b"HapY", "HAP Q"),
+        (b"HapM", "HAP Q Alpha"),
+        (b"HapA", "HAP Alpha-only"),
+        (b"Hap7", "HAP R"),
+        (b"HapH", "HAP HDR"),
+        (b"apch", "ProRes 422 HQ"),
+        (b"apcn", "ProRes 422"),
+        (b"apcs", "ProRes 422 LT"),
+        (b"apco", "ProRes 422 Proxy"),
+        (b"ap4h", "ProRes 4444"),
+        (b"ap4x", "ProRes 4444 XQ"),
+        (b"avc1", "H.264"),
+        (b"avc3", "H.264"),
+        (b"hvc1", "HEVC"),
+        (b"hev1", "HEVC"),
+        (b"av01", "AV1"),
+        (b"vp09", "VP9"),
+        (b"mp4v", "MPEG-4"),
+        (b"jpeg", "Motion JPEG"),
+        (b"rle ", "QuickTime Animation"),
+        (b"png ", "png"),
+        (b"xyzw", "xyzw"),
+    ] {
+        let packet = if cc.starts_with(b"Hap") { hap_packet() } else { vec![0u8; 16] };
+        add(&format!("{}.mov", String::from_utf8_lossy(cc).trim()), video(cc, 640, 360, 4, &packet), label);
+    }
+    out.push(("audio-then-hap.mov".into(), Movie::of(vec![audio(20), video(b"HapY", 640, 360, 4, &hap_packet())]).bytes(), "HAP Q"));
+    out.push(("audio-only.mov".into(), Movie::of(vec![audio(20)]).bytes(), ""));
+    out.push(("riff.avi".into(), [&b"RIFF"[..], &1000u32.to_le_bytes(), b"AVI LIST", &[0u8; 100]].concat(), ""));
+    out.push(("ebml.mkv".into(), [&[0x1A, 0x45, 0xDF, 0xA3][..], &[0x9F; 60]].concat(), ""));
+    out.push(("empty.mov".into(), Vec::new(), ""));
+    out
+}
+
 /// Write every case into `dir` (created).
 pub fn write(dir: &std::path::Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;

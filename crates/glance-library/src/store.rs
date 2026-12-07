@@ -115,6 +115,8 @@ pub struct ClipCellMetadata {
     /// The measurement's `pass1_score` and `cycle_s` (`None`: not measured), for the folder view's value sorts.
     pub loop_score: Option<f64>,
     pub cycle_s: Option<f64>,
+    /// The codec label (`clip_codec`; `None`: not read yet, or read and none).
+    pub codec: Option<String>,
 }
 
 /// One clip id with at least one row without a brief, and the row to brief it from (`UnbriefedEntry`).
@@ -152,6 +154,8 @@ pub struct MetadataStore {
     mounted_volumes: MountedVolumes,
     clock: Clock,
     report: OpenReport,
+    /// `clip_codec` exists ([`schema::CLIP_CODEC_DDL`]; created on first use).
+    codec_table: std::cell::Cell<bool>,
 }
 
 impl std::fmt::Debug for MetadataStore {
@@ -289,7 +293,9 @@ impl MetadataStore {
         if foreign_keys == 0 {
             return Err(LibraryError::ForeignKeysOff);
         }
-        let mut store = MetadataStore { conn, mounted_volumes, clock: Box::new(now_seconds), report };
+        let codec_table =
+            conn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'clip_codec')", [], |r| r.get::<_, bool>(0))?;
+        let mut store = MetadataStore { conn, mounted_volumes, clock: Box::new(now_seconds), report, codec_table: std::cell::Cell::new(codec_table) };
         store.report.search_backfilled = store.backfill_search_index_if_needed()?;
         Ok(store)
     }
@@ -544,7 +550,9 @@ impl MetadataStore {
             return Ok(map);
         }
         let sql = format!(
-            "SELECT c.current_path, c.clip_id, c.duration_sec, c.frame_rate, c.video_width, c.video_height,\n       c.rating, c.bpm, c.energy, c.mood, c.genre, c.brief, m.pass1_score, m.cycle_s\nFROM clips c\nLEFT JOIN {SCHEMA_NAME}.clip_measurements m ON m.clip_id = c.clip_id\nWHERE c.current_path IN ({})",
+            "SELECT c.current_path, c.clip_id, c.duration_sec, c.frame_rate, c.video_width, c.video_height,\n       c.rating, c.bpm, c.energy, c.mood, c.genre, c.brief, m.pass1_score, m.cycle_s, {}\nFROM clips c\nLEFT JOIN {SCHEMA_NAME}.clip_measurements m ON m.clip_id = c.clip_id\n{}WHERE c.current_path IN ({})",
+            if self.codec_table.get() { "k.codec" } else { "NULL AS codec" },
+            if self.codec_table.get() { "LEFT JOIN clip_codec k ON k.clip_id = c.clip_id\n" } else { "" },
             placeholders(paths.len())
         );
         let mut stmt = self.conn.prepare(&sql)?;
@@ -566,6 +574,7 @@ impl MetadataStore {
                     tags: Some(Vec::new()),
                     loop_score: r.get("pass1_score")?,
                     cycle_s: r.get("cycle_s")?,
+                    codec: r.get::<_, Option<String>>("codec")?.filter(|c| !c.is_empty()),
                 },
             ))
         })?;
@@ -678,6 +687,59 @@ impl MetadataStore {
             "INSERT INTO clip_alpha (clip_id, probe, updated_at) VALUES (?, ?, ?)\nON CONFLICT(clip_id) DO UPDATE SET probe = excluded.probe, updated_at = excluded.updated_at",
             &[&clip_id, &probe, &now],
         )
+    }
+
+    // MARK: Codec (MaCrate 0.18; not Swift's)
+
+    fn ensure_codec_table(&self) -> Result<()> {
+        if !self.codec_table.get() {
+            self.conn.execute_batch(schema::CLIP_CODEC_DDL)?;
+            self.codec_table.set(true);
+        }
+        Ok(())
+    }
+
+    /// Record a content id's codec label (`""`: read, none), creating `clip_codec` on first use.
+    pub fn set_codec(&mut self, clip_id: &str, codec: &str) -> Result<()> {
+        self.ensure_codec_table()?;
+        let now = self.now();
+        self.execute_one(
+            "INSERT INTO clip_codec (clip_id, codec, updated_at) VALUES (?, ?, ?)\nON CONFLICT(clip_id) DO UPDATE SET codec = excluded.codec, updated_at = excluded.updated_at",
+            &[&clip_id, &codec, &now],
+        )
+    }
+
+    /// The content ids of the rows under `prefix/` whose codec is recorded (the indexer reads the others' headers).
+    pub fn codec_clip_ids_under(&self, prefix: &str) -> Result<HashSet<String>> {
+        if !self.codec_table.get() {
+            return Ok(HashSet::new());
+        }
+        let (lo, hi) = prefix_range(prefix);
+        Ok(strings(
+            &self.conn,
+            "SELECT DISTINCT k.clip_id FROM clip_codec k JOIN clips c ON c.clip_id = k.clip_id\nWHERE c.current_path >= ? AND c.current_path < ?",
+            &[&lo, &hi],
+        )?
+        .into_iter()
+        .collect())
+    }
+
+    /// The recorded codec label of each content id that has one (empty labels left out).
+    pub fn codecs_by_clip_id(&self, clip_ids: &[String]) -> Result<HashMap<String, String>> {
+        let mut out = HashMap::new();
+        if !self.codec_table.get() {
+            return Ok(out);
+        }
+        for chunk in clip_ids.chunks(500) {
+            let sql = format!("SELECT clip_id, codec FROM clip_codec WHERE clip_id IN ({}) AND codec != ''", placeholders(chunk.len()));
+            let mut stmt = self.conn.prepare(&sql)?;
+            let rows = stmt.query_map(params_from_iter(chunk.iter()), |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+            for row in rows {
+                let (id, codec) = row?;
+                out.insert(id, codec);
+            }
+        }
+        Ok(out)
     }
 
     // MARK: presets
@@ -1109,6 +1171,9 @@ impl MetadataStore {
 
     /// `queryPaths(search:filter:sort:)`: one path per matching row (duplicates are their own rows).
     pub fn query_paths(&self, search: &str, filter: &ClipFilter, sort: ClipSort) -> Result<Vec<String>> {
+        if sort.uses_codec() {
+            self.ensure_codec_table()?;
+        }
         let volumes = (self.mounted_volumes)();
         let plan = query::build_query_plan_for_paths(search, filter, sort, Some(&volumes));
         self.run_plan(&plan)

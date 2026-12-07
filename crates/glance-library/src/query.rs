@@ -50,6 +50,7 @@ pub fn order_by_clause(sort: ClipSort) -> &'static str {
         ClipSort::EnergyDesc => "c.energy IS NULL, c.energy DESC, c.clip_id DESC",
         ClipSort::DurationAsc => "c.duration_sec IS NULL, c.duration_sec ASC, c.clip_id ASC",
         ClipSort::DurationDesc => "c.duration_sec IS NULL, c.duration_sec DESC, c.clip_id DESC",
+        ClipSort::CodecAZ => "COALESCE(k.codec, '') = '', COALESCE(k.codec, '') COLLATE NOCASE ASC, LOWER(c.current_path) ASC, c.clip_id ASC",
         ClipSort::LoopScoreAsc => "m.pass1_score IS NULL, m.pass1_score ASC, c.clip_id ASC",
         ClipSort::CycleAsc => "m.cycle_s IS NULL, m.cycle_s ASC, c.clip_id ASC",
         ClipSort::CycleDesc => "m.cycle_s IS NULL, m.cycle_s DESC, c.clip_id DESC",
@@ -186,6 +187,9 @@ pub fn build_query_plan(search: &str, filter: &ClipFilter, sort: ClipSort, mount
     append_measured(filter, &mut wheres, &mut args);
     if filter.has_measured_criteria() || sort.uses_measurements() {
         joins.push(format!("LEFT JOIN {SCHEMA_NAME}.clip_measurements m ON m.clip_id = c.clip_id"));
+    }
+    if sort.uses_codec() {
+        joins.push("LEFT JOIN clip_codec k ON k.clip_id = c.clip_id".to_string());
     }
 
     let join_clause = if joins.is_empty() { String::new() } else { format!("{} ", joins.join(" ")) };

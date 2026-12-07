@@ -13,12 +13,15 @@
 //! - Everything else — [`container_info`], a port of MaCrate's own `ContainerDurationReader` (`moov > mvhd`, the
 //!   first `vide` track's `mdhd` / `stts` / `stsd` / `tkhd`). Matroska, AVI, WebM and MXF have no `moov`: nothing.
 //!
+//! The same read names the codec ([`VideoCodec`]: the sample-entry FourCC, and for DXV the variant the first packet
+//! states), at no extra cost — the label MaCrate 0.18 shows on every clip and sorts by.
+//!
 //! No decoder is copied here: DXV and HAP tables come from DXVKit Plus (through glance-media); only MaCrate's
 //! arithmetic over them is ported. What a failure leaves: [`HeaderInfo`] with `None`s; the index stores the
 //! duration as NULL (retried on the next pass) and a missing rate or size as 0 ("tried, none") —
 //! [`HeaderInfo::stored_fps`], [`HeaderInfo::stored_size`].
 
-use glance_media::{Codec, Movie, VideoTrack};
+use glance_media::{Codec, DxvVariant, Movie, VideoTrack};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
@@ -33,11 +36,50 @@ pub struct HeaderInfo {
     /// Display size: DXV / HAP the demuxed size (never padded to 16), other codecs the sample-entry size turned
     /// by a quarter-turn track matrix.
     pub size: Option<(u32, u32)>,
+    /// The first video track's codec (`None`: no `moov` video track, e.g. Matroska, AVI, MXF, or an unreadable file).
+    pub codec: Option<VideoCodec>,
+}
+
+/// A clip's video codec as its header names it: the first video track's sample-entry FourCC and, for DXV, the
+/// variant its first packet states.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct VideoCodec {
+    pub fourcc: [u8; 4],
+    pub dxv: Option<DxvVariant>,
+}
+
+impl VideoCodec {
+    /// The label shown and sorted by: the DXV variant's ([`dxv_label`]); else DXVKit Plus's name for the FourCC
+    /// (`HAP Q`, `ProRes 4444`, `H.264`, …, the table the preview's codec name comes from) or the FourCC itself.
+    pub fn label(&self) -> String {
+        match self.dxv {
+            Some(v) => dxv_label(v).to_string(),
+            None => glance_media::names::codec_label(&self.fourcc),
+        }
+    }
+}
+
+/// A DXV variant's short label: Swift Glance's title label (`colorspaceLabel`, glance/GlancePlayback/ClipTitle.swift),
+/// which MaCrate's preview title and controls show and its grid's codec row.
+pub fn dxv_label(variant: DxvVariant) -> &'static str {
+    match variant {
+        DxvVariant::Dxt1 => "DXV3",
+        DxvVariant::Dxt5 => "DXV3 alpha",
+        DxvVariant::Ycg6 => "DXV3 HQ",
+        DxvVariant::Yg10 => "DXV3 HQ alpha",
+        DxvVariant::LegacyDxt1 => "DXV1",
+        DxvVariant::LegacyDxt5 => "DXV1 alpha",
+    }
 }
 
 impl HeaderInfo {
     /// Nothing obtainable.
-    pub const NONE: HeaderInfo = HeaderInfo { duration: None, fps: None, size: None };
+    pub const NONE: HeaderInfo = HeaderInfo { duration: None, fps: None, size: None, codec: None };
+
+    /// The `clip_codec.codec` value the indexer writes: the label, or `""` for "tried, none".
+    pub fn stored_codec(&self) -> String {
+        self.codec.map(|c| c.label()).unwrap_or_default()
+    }
 
     /// The `clips.frame_rate` value the indexer writes: the rate, or 0 for "tried, none".
     pub fn stored_fps(&self) -> f64 {
@@ -61,13 +103,17 @@ pub fn is_hap_fourcc(fourcc: &[u8; 4]) -> bool {
     matches!(fourcc, b"Hap1" | b"Hap5" | b"HapY" | b"HapM" | b"HapA")
 }
 
-/// `DurationExtractor.extractInfo`: duration, rate and size from one header read, routed by codec.
+/// `DurationExtractor.extractInfo`: duration, rate and size from one header read, routed by codec; and the codec.
 pub fn extract_info(path: &Path) -> HeaderInfo {
-    match glance_media::first_video_fourcc(path) {
-        Some(cc) if is_dxv_fourcc(&cc) => dxv_info(path).unwrap_or(HeaderInfo::NONE),
-        Some(cc) if is_hap_fourcc(&cc) => hap_info(path).unwrap_or(HeaderInfo::NONE),
-        _ => container_info(path),
+    let Some(cc) = glance_media::first_video_fourcc(path) else { return container_info(path) };
+    let fourcc_only = Some(VideoCodec { fourcc: cc, dxv: None });
+    if is_dxv_fourcc(&cc) {
+        let (info, variant) = dxv_info(path);
+        let info = info.unwrap_or(HeaderInfo::NONE);
+        return HeaderInfo { codec: Some(VideoCodec { fourcc: cc, dxv: variant }), ..info };
     }
+    let info = if is_hap_fourcc(&cc) { hap_info(path).unwrap_or(HeaderInfo::NONE) } else { container_info(path) };
+    HeaderInfo { codec: fourcc_only, ..info }
 }
 
 fn positive(v: f64) -> Option<f64> {
@@ -83,24 +129,28 @@ fn first_video_track(movie: &Movie, codec: Option<Codec>) -> Option<&VideoTrack>
     parsed.chain(damaged).min_by_key(|(i, _)| *i).and_then(|(_, t)| t)
 }
 
-/// GlanceCore's `DXVDemuxer.demux` → `DurationExtractor.extractDXV3`.
-fn dxv_info(path: &Path) -> Option<HeaderInfo> {
-    let movie = Movie::open_all(path).ok()?;
-    let track = first_video_track(&movie, Some(Codec::Dxv))?;
+/// GlanceCore's `DXVDemuxer.demux` → `DurationExtractor.extractDXV3`; and the variant the first packet states
+/// (read even when the numbers are refused).
+fn dxv_info(path: &Path) -> (Option<HeaderInfo>, Option<DxvVariant>) {
+    let Ok(movie) = Movie::open_all(path) else { return (None, None) };
+    let Some(track) = first_video_track(&movie, Some(Codec::Dxv)) else { return (None, None) };
+    let mut packet = Vec::new();
+    let variant = movie.read_sample(track, 0, &mut packet).ok().and_then(|()| glance_media::parse_dxv_header(&packet).ok()).map(|h| h.variant);
+    (variant.and_then(|_| dxv_numbers(path, track)), variant)
+}
+
+fn dxv_numbers(path: &Path, track: &VideoTrack) -> Option<HeaderInfo> {
     let file_size = std::fs::metadata(path).ok()?.len();
     // DXVKit 1.0 refuses a table whose samples run past the end of the file; DXVKit Plus keeps them.
     if track.samples.iter().any(|&(off, size)| off > file_size || u64::from(size) > file_size - off) {
         return None;
     }
-    let mut packet = Vec::new();
-    movie.read_sample(track, 0, &mut packet).ok()?;
-    glance_media::parse_dxv_header(&packet).ok()?;
     let duration = track.duration as f64 / f64::from(track.timescale.max(1));
     if duration.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return None;
     }
     let fps = track.frame_count() as f64 / duration;
-    Some(HeaderInfo { duration: Some(duration), fps: positive(fps), size: Some((track.width, track.height)) })
+    Some(HeaderInfo { duration: Some(duration), fps: positive(fps), size: Some((track.width, track.height)), codec: None })
 }
 
 /// GlanceCore's `HAPDemuxer.demux` → `DurationExtractor.extractHAP`: the duration is the last frame's start
@@ -138,7 +188,7 @@ fn hap_info(path: &Path) -> Option<HeaderInfo> {
         return None;
     }
     let fps = frames as f64 / duration;
-    Some(HeaderInfo { duration: Some(duration), fps: positive(fps), size: Some((track.width, track.height)) })
+    Some(HeaderInfo { duration: Some(duration), fps: positive(fps), size: Some((track.width, track.height)), codec: None })
 }
 
 // MARK: - ContainerDurationReader
@@ -158,7 +208,7 @@ pub fn container_info(path: &Path) -> HeaderInfo {
     let Some(moov) = r.find_box(b"moov", 0, size) else { return HeaderInfo::NONE };
     let duration = r.find_box(b"mvhd", moov.start, moov.end).and_then(|b| r.mvhd(b));
     let (fps, size) = r.video_track(moov);
-    HeaderInfo { duration, fps, size }
+    HeaderInfo { duration, fps, size, codec: None }
 }
 
 #[derive(Clone, Copy)]
@@ -367,7 +417,7 @@ mod tests {
     fn stored_sentinels() {
         assert_eq!(HeaderInfo::NONE.stored_fps(), 0.0);
         assert_eq!(HeaderInfo::NONE.stored_size(), (0, 0));
-        let info = HeaderInfo { duration: Some(2.0), fps: Some(25.0), size: Some((1920, 1080)) };
+        let info = HeaderInfo { duration: Some(2.0), fps: Some(25.0), size: Some((1920, 1080)), codec: None };
         assert_eq!(info.stored_size(), (1920, 1080));
     }
 }

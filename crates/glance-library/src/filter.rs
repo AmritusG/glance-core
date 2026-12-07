@@ -114,6 +114,9 @@ pub enum ClipSort {
     EnergyDesc,
     DurationAsc,
     DurationDesc,
+    /// MaCrate 0.18 (not Swift's): by the codec label, then by name; clips without a codec last. Swift MaCrate 0.16.4
+    /// reads the raw value `codecAZ` as no sort (a preset's sort `nil`, the saved sort ignored).
+    CodecAZ,
     LoopScoreAsc,
     CycleAsc,
     CycleDesc,
@@ -121,8 +124,8 @@ pub enum ClipSort {
 }
 
 impl ClipSort {
-    /// Every case, in Swift's declaration order (`allCases`).
-    pub const ALL: [ClipSort; 16] = [
+    /// Every case, in Swift's declaration order (`allCases`), with the codec sort after the length sorts.
+    pub const ALL: [ClipSort; 17] = [
         ClipSort::DateAddedDesc,
         ClipSort::FilenameAZ,
         ClipSort::FilenameZA,
@@ -135,6 +138,7 @@ impl ClipSort {
         ClipSort::EnergyDesc,
         ClipSort::DurationAsc,
         ClipSort::DurationDesc,
+        ClipSort::CodecAZ,
         ClipSort::LoopScoreAsc,
         ClipSort::CycleAsc,
         ClipSort::CycleDesc,
@@ -156,6 +160,7 @@ impl ClipSort {
             ClipSort::EnergyDesc => "energyDesc",
             ClipSort::DurationAsc => "durationAsc",
             ClipSort::DurationDesc => "durationDesc",
+            ClipSort::CodecAZ => "codecAZ",
             ClipSort::LoopScoreAsc => "loopScoreAsc",
             ClipSort::CycleAsc => "cycleAsc",
             ClipSort::CycleDesc => "cycleDesc",
@@ -183,6 +188,7 @@ impl ClipSort {
             ClipSort::EnergyDesc => "Energy (high to low)",
             ClipSort::DurationAsc => "Length (short to long)",
             ClipSort::DurationDesc => "Length (long to short)",
+            ClipSort::CodecAZ => "Codec (A \u{2192} Z)",
             ClipSort::LoopScoreAsc => "Loop score (best first)",
             ClipSort::CycleAsc => "Cycle (short to long)",
             ClipSort::CycleDesc => "Cycle (long to short)",
@@ -193,6 +199,11 @@ impl ClipSort {
     /// Orders by a measurements column, so the query needs the measurements join.
     pub fn uses_measurements(self) -> bool {
         matches!(self, ClipSort::LoopScoreAsc | ClipSort::CycleAsc | ClipSort::CycleDesc)
+    }
+
+    /// Orders by the codec label, so the query needs the `clip_codec` join.
+    pub fn uses_codec(self) -> bool {
+        self == ClipSort::CodecAZ
     }
 }
 

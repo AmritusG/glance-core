@@ -418,6 +418,10 @@ impl Indexer {
             rows_by_clip_id.entry(r.clip_id.as_str()).or_default().push(r);
         }
 
+        // The content ids under the folder whose codec is recorded (MaCrate 0.18): the others' headers are read in
+        // the backfill (once per content; a library indexed before 0.18 reads every header once).
+        let coded = self.db(|db| db.codec_clip_ids_under(&folder_str)).unwrap_or_default();
+
         // 4. Cache hits and misses.
         let mut misses: Vec<&ClipFile> = Vec::new();
         let mut seen: HashSet<String> = HashSet::new();
@@ -431,13 +435,15 @@ impl Indexer {
                     self.diag(format!("4.4.b auto-cleared false orphan: {} clip_id={}", clip.display_name, row.clip_id));
                     let _ = self.db(|db| db.set_orphan_at(&row.current_path, false));
                 }
-                if row.duration_sec.is_none() || row.frame_rate.is_none() || row.video_width.is_none() {
+                let needs_codec = !coded.contains(&row.clip_id);
+                if row.duration_sec.is_none() || row.frame_rate.is_none() || row.video_width.is_none() || needs_codec {
                     backfill.push(BackfillItem {
                         clip_id: row.clip_id.clone(),
                         path: clip.path.clone(),
                         needs_duration: row.duration_sec.is_none(),
                         needs_frame_rate: row.frame_rate.is_none(),
                         needs_video_size: row.video_width.is_none(),
+                        needs_codec,
                     });
                 }
                 let sidecar = by_expected.get(&clip.path).or_else(|| by_clip_id.get(row.clip_id.as_str())).copied();
@@ -489,6 +495,7 @@ impl Indexer {
                 let row = self.make_row(clip, &hash, sidecar, &info);
                 let tags = sidecar.map(|s| s.tags.clone()).unwrap_or_default();
                 let _ = self.db(|db| db.upsert(&row, &tags));
+                let _ = self.db(|db| db.set_codec(&hash.clip_id, &info.stored_codec()));
                 seen.insert(skey(&clip.path));
                 if let Some(old_rows) = rows_by_clip_id.get(hash.clip_id.as_str()) {
                     for old in old_rows {
@@ -551,6 +558,7 @@ impl Indexer {
             return;
         }
         let (mut extracted, mut rates_found, mut rates_none, mut sizes_found, mut sizes_none) = (0, 0, 0, 0, 0);
+        let (mut codecs_found, mut codecs_none) = (0, 0);
         let next = Mutex::new(0usize);
         let (tx, rx) = std::sync::mpsc::channel::<(usize, HeaderInfo)>();
         std::thread::scope(|s| {
@@ -598,9 +606,21 @@ impl Indexer {
                         sizes_none += 1;
                     }
                 }
+                if item.needs_codec {
+                    let _ = self.db(|db| db.set_codec(&item.clip_id, &info.stored_codec()));
+                    if info.codec.is_some() {
+                        codecs_found += 1;
+                    } else {
+                        codecs_none += 1;
+                    }
+                }
             }
         });
-        let n = items.len();
+        // Swift's lines count the items that needed a duration, rate or size (a codec-only item is not Swift's).
+        let n = items.iter().filter(|i| i.needs_duration || i.needs_frame_rate || i.needs_video_size).count();
+        if codecs_found + codecs_none > 0 {
+            self.diag(format!("codec backfill under {folder_name}: codec={codecs_found} none={codecs_none} of {}", items.len()));
+        }
         if extracted > 0 {
             self.diag(format!("5.2.b duration backfill under {folder_name}: extracted {extracted} of {n}"));
         }
@@ -683,6 +703,7 @@ struct BackfillItem {
     needs_duration: bool,
     needs_frame_rate: bool,
     needs_video_size: bool,
+    needs_codec: bool,
 }
 
 /// `applySidecar(_:onto:)`: the fields the sidecar owns.

@@ -1,19 +1,14 @@
 # glance-core CHECKPOINT
 
-Wave: kit-minos-check (v0.9.6) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/macrate-rs_2026-12-07_launch-crash-macos15_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave (kit-rust-src-remap / v0.9.5) closed; its checkpoint is in git history.
+Wave: library-codec (v0.9.7). Brief: ~/claude-handoffs/macrate-rs_2026-12-07_codec-column-and-rating-keys_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave (kit-minos-check / v0.9.6) closed; its checkpoint is in git history.
 
 ## DONE
-- CAUSE: glance-library linked the system SQLite on macOS; rusqlite 0.41 binds sqlite3_set_clientdata (macOS 26+ in /usr/lib/libsqlite3), so MaCrate 0.17.3 (minos 14.0) stops at launch on macOS 14 / 15.
-- CHANGE: glance-library rusqlite "bundled" on every target; tools/package/minos-check.sh (ld -u per library against MacOSX<minos>.sdk's .tbd) run by bundle.sh; tools/package/minos-sdk.sh (Apple's CLT 15.0 beta 7 SDK package, pinned, Apple-signed, into ~/Library/Developer/glance-kit/SDKs); README; serde_json 1.0.157 (RUSTSEC-2026-0649 / -0650); version 0.9.6.
-- PROOF (docs/data/kit-minos-check/): shipped MaCrate 0.17.3 FAILS (set_clientdata only), Glance 0.19.3 / CueGlance 1.5.3 / GlEnc 1.8.3 PASS; controls strong FAIL / weak PASS / new framework FAIL / weak framework PASS; 0.17.3's source rebuilt by the kit stops at the gate.
-- GATES (gates.txt): 5 / 6 green; tests 473 / 1 (the known files_swift_parity, clipS_ProRes 4444.mov missing).
-- HANDOFF: docs/handoffs/kit-minos-check.md.
-
-- PUSHED 89cb524 through tools/push-main.sh; CI on main green (lint, macos, windows; run 47870446467), path-guard green. Tag v0.9.6 (annotated) on 89cb524, pushed.
-- MaCrate 0.17.4 on v0.9.6 passes the gate (macrate-rs 2dcbdfa, docs/data/p5/gate-0.17.4.txt), released. Notes in the mailbox for glance-rs, cueglance-rs, glenc-rs (`<app>_2026-12-07_note-from-macrate-rs-kit-minos-check.md`: take tools/package/ at the next release; no release needed, their shipped binaries pass).
+- CHANGE (glance-library only): each clip's codec label, read at index time from the header read the indexer already makes (`HeaderInfo.codec`, `VideoCodec::label`, `dxv_label` moved from MaCrate); `clip_codec` table created on first use (not a migration: grdb_migrations stays at Swift's 12); store set_codec / codec_clip_ids_under / codecs_by_clip_id, cell codec; the indexer backfills a missing codec once (diag `codec backfill under …`); `ClipSort::CodecAZ` ("codecAZ", "Codec (A → Z)") in SQL and the folder sort; version 0.9.7.
+- PROOF: tests/codec_labels.rs, tests/codec_store.rs (synthetic fixtures); gates (docs/data/library-codec/gates.txt) 5 / 6, tests 480 / 1 (the known files_swift_parity, clipS_ProRes 4444.mov missing).
+- HANDOFF: docs/handoffs/library-codec.md.
 
 ## NEXT
-- Nothing queued for this wave. Carried over: clipS_ProRes 4444.mov still missing from the test media folder (files_swift_parity; Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
+- Push through tools/push-main.sh, CI green, tag v0.9.7 and push it; MaCrate 0.18.0 pins it (macrate-rs). Carried over: clipS_ProRes 4444.mov still missing from the test media folder (Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
 
 ## STATE
 - Other sessions push to glance-core main from their own clones (GlancEhr's did, v0.9.0): `git fetch` and compare with origin/main before committing a version or tagging.

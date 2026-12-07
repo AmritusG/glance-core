@@ -2,6 +2,7 @@
 //! dimensions a file carries, and a seeded shuffle that gives Swift's order for the same seed. Rating, BPM, energy,
 //! loop score and cycle sort by their value, missing values last in both directions and ties by name, as the
 //! library query orders them (Amrit, 2026-11-18: "Sorting: sort by the value."; Swift fell back to filename A→Z).
+//! The codec sort (MaCrate 0.18) orders by the label A→Z, clips without one last, ties by name.
 
 use crate::filter::ClipSort;
 use crate::unicode::file_system_representation;
@@ -31,6 +32,22 @@ pub trait SortableClip {
     /// The measurement's cycle in seconds (`cycle_s`).
     fn cycle_s(&self) -> Option<f64> {
         None
+    }
+    /// The codec label (`None`: not read yet, or none).
+    fn codec(&self) -> Option<&str> {
+        None
+    }
+}
+
+/// Labels A→Z as the library query's `COLLATE NOCASE` orders them (ASCII letters folded), missing or empty labels
+/// last, ties by `tie`.
+fn by_label(a: Option<&str>, b: Option<&str>, tie: impl FnOnce() -> Ordering) -> Ordering {
+    let key = |s: Option<&str>| s.filter(|s| !s.is_empty()).map(str::to_ascii_lowercase);
+    match (key(a), key(b)) {
+        (Some(x), Some(y)) if x != y => x.cmp(&y),
+        (None, Some(_)) => Ordering::Greater,
+        (Some(_), None) => Ordering::Less,
+        _ => tie(),
     }
 }
 
@@ -118,6 +135,7 @@ pub fn apply<T: SortableClip + Clone>(files: &[T], sort: ClipSort, random_seed: 
         ClipSort::Random => shuffle(&mut out, &mut SplitMix64(random_seed)),
         ClipSort::DurationAsc => out.sort_by(|a, b| by_value(a.duration_sec(), b.duration_sec(), false, || by_name(a, b))),
         ClipSort::DurationDesc => out.sort_by(|a, b| by_value(a.duration_sec(), b.duration_sec(), true, || by_name(a, b))),
+        ClipSort::CodecAZ => out.sort_by(|a, b| by_label(a.codec(), b.codec(), || by_name(a, b))),
         ClipSort::RatingDesc => out.sort_by(|a, b| by_value(int(a.rating()), int(b.rating()), true, || by_name(a, b))),
         ClipSort::BpmAsc => out.sort_by(|a, b| by_value(a.bpm(), b.bpm(), false, || by_name(a, b))),
         ClipSort::BpmDesc => out.sort_by(|a, b| by_value(a.bpm(), b.bpm(), true, || by_name(a, b))),
