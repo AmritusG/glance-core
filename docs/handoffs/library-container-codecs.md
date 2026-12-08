@@ -56,6 +56,6 @@ and version 0.9.11. MaCrate pins v0.9.11.
   - Negative control: with the rule removed from the column branch, the test fails at the downgrade step. The first
     pass exercises the no-column branch.
 - The old codec tests pass unchanged (the indexer backfill-once test, the sort, the cell read).
-- Gates (`docs/data/library-container-codecs/gates.txt`): 6 / 6, tests 484 / 0 with `GLANCE_REQUIRE_GPU=1`.
-  `GLANCE_TESTFILES` was not set: the test media folder is not named in any record this session could read, so the
-  media tests (`files_swift_parity` among them) skipped. The earlier 480 / 1 was that suite's known missing file.
+- Gates (`docs/data/library-container-codecs/gates.txt`): 6 / 6 with `GLANCE_REQUIRE_GPU=1`. Tests 484 / 0 without
+  `GLANCE_TESTFILES`. With it set (rerun after the push, once the folder was found): 483 / 1, the known
+  `files_swift_parity` miss (clipS_ProRes 4444.mov is not in the test media folder, as v0.9.3–v0.9.10).

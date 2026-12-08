@@ -1,11 +1,13 @@
-# glance-core v0.9.11 gates, the home machine, 2026-12-08 (GLANCE_REQUIRE_GPU=1; GLANCE_TESTFILES not set: the media tests skip)
+# glance-core v0.9.11 gates, the home machine, 2026-12-08 (GLANCE_REQUIRE_GPU=1)
 # cargo fmt --all --check; cargo clippy --workspace --all-targets --release -- -D warnings; cargo test --workspace --release --no-fail-fast; cargo deny check; cargo build --release; tools/path-guard.sh check
 FMT_OK
 CLIPPY_OK
 DENY_OK
 BUILD_OK
 GUARD_OK
-tests: passed 484 failed 0
+tests without GLANCE_TESTFILES: passed 484 failed 0
+tests with GLANCE_TESTFILES set (rerun after the push): passed 483 failed 1
+failed: files_swift_parity test_media_reads_as_swift_reads_it (182 of Swift's 183 files: clipS_ProRes 4444.mov missing from the test media folder, as v0.9.3-v0.9.10)
   test every_fixture_frame_equals_the_cpu_reference ... ok
   test every_fixture_format_has_its_label ... ok
   test the_label_is_the_previews ... ok
