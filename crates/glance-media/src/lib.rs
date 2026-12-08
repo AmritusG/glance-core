@@ -32,6 +32,8 @@ pub use alpha::{
 pub use route::{Clip, NotPlayable, Route, route};
 
 pub use dxvkit_plus_core::container::first_video_fourcc;
+/// The video codec of Matroska / WebM, AVI and MXF files from their headers (DXVKit Plus 0.16.0).
+pub use dxvkit_plus_core::container_codec;
 // The demuxed tables (sample count, `stts`, media time scale and duration, sample-entry size) and the DXV packet
 // header check, for MaCrate's header read (glance-library `header`), which reports a DXV / HAP clip's duration,
 // rate and size as Swift MaCrate's GlanceCore demuxers do.

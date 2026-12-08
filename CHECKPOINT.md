@@ -1,5 +1,17 @@
 # glance-core CHECKPOINT
 
+Wave: output-window-on-projector (v0.9.10) — in progress 2026-12-08. Brief: ~/claude-handoffs/glance-core_2026-12-08_output-window-on-projector_brief.md (from ControlEhr). Machine: the home machine. Previous wave: library-codec-writes (v0.9.9, below).
+
+## DONE
+- CAUSE confirmed in winit 0.30.13's source: a monitor's position is CGDisplayBounds x its own scale, while a window's pixel request is turned into points with the main screen's scale.
+- CHANGE: glance-ui Output::open asks for the monitor's frame in points (frame_in_points); version 0.9.10. Proof tools: crates/glance-ui/examples/output_place.rs, docs/data/output-window-on-projector/measure.swift.
+- PROOF: output::tests (a 1x display beside a 2x main and the reverse, right / left / above, equal scales). Live on the PT-RZ570 (1x) beside the 2x main panel, docs/data/output-window-on-projector/live.txt: before (864, 33) 960 x 600 pt; after (1728, 0) 1920 x 1200 pt == CGDisplayBounds, frame 1920 x 1200 px (scale 1).
+- GATES: docs/data/output-window-on-projector/gates.txt 5 / 6, tests 482 / 1 (the known files_swift_parity). HANDOFF: docs/handoffs/output-window-on-projector.md.
+
+## NEXT
+- Push the v0.9.10 commit through tools/push-main.sh, wait for CI to go green, tag v0.9.10 and push the tag; send ControlEhr a note with the tag; sweep; write the mailbox result.
+
+---
 Wave: library-codec-writes (v0.9.9) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/macrate-rs_2026-12-07_codec-column-and-rating-keys_brief.md (run from the macrate-rs session). Machine: the home machine. Previous waves: syphon-row-order (v0.9.8, below), library-codec (v0.9.7, git history).
 
 ## DONE

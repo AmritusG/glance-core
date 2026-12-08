@@ -211,11 +211,23 @@ const V12: &[&str] = &["CREATE TABLE clip_alpha (
 /// ([`crate::MetadataStore::set_codec`], the codec sort), so a library is schema-identical to Swift's until a codec is
 /// written. Swift MaCrate 0.16.4 and GRDB never read it; iCrate does not open the database at all. Keyed like Swift's
 /// own `clip_alpha`: a renamed or moved file keeps its codec, the same content at two paths shares it.
+///
+/// `reader` (MaCrate 0.18.1) is the header reader generation that wrote the row ([`CODEC_READER`]); 0.18.0 wrote no
+/// such column, and its inserts into a 0.18.1 table take the default, 0.
 pub const CLIP_CODEC_DDL: &str = "CREATE TABLE IF NOT EXISTS clip_codec (
     clip_id TEXT PRIMARY KEY,
     codec TEXT NOT NULL,
-    updated_at REAL NOT NULL
+    updated_at REAL NOT NULL,
+    reader INTEGER NOT NULL DEFAULT 0
 )";
+
+/// The `reader` column for a `clip_codec` 0.18.0 created (added on the first codec write, like the table itself).
+pub const CLIP_CODEC_READER_DDL: &str = "ALTER TABLE clip_codec ADD COLUMN reader INTEGER NOT NULL DEFAULT 0";
+
+/// The header readers' generation, written with every codec: 0 = MaCrate 0.18.0 (QuickTime / MP4 only), 1 = 0.18.1
+/// (also Matroska / WebM, AVI and MXF). An empty label from an older generation is read again
+/// ([`crate::MetadataStore::codec_clip_ids_under`]); a new reader bumps it.
+pub const CODEC_READER: i64 = 1;
 
 /// What running the migrations did.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

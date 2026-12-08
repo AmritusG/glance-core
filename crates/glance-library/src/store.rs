@@ -149,8 +149,14 @@ type MountedVolumes = Box<dyn Fn() -> BTreeSet<String> + Send>;
 type Clock = Box<dyn Fn() -> f64 + Send>;
 
 /// MaCrate's library database (`MetadataStore`).
-/// Insert or update one content id's codec label (MaCrate 0.18's `clip_codec`).
-const CODEC_UPSERT: &str = "INSERT INTO clip_codec (clip_id, codec, updated_at) VALUES (?, ?, ?)\nON CONFLICT(clip_id) DO UPDATE SET codec = excluded.codec, updated_at = excluded.updated_at";
+/// Insert or update one content id's codec label (MaCrate 0.18's `clip_codec`), with the reader generation that read
+/// it ([`schema::CODEC_READER`]).
+const CODEC_UPSERT: &str = "INSERT INTO clip_codec (clip_id, codec, updated_at, reader) VALUES (?, ?, ?, ?)\nON CONFLICT(clip_id) DO UPDATE SET codec = excluded.codec, updated_at = excluded.updated_at, reader = excluded.reader";
+
+/// Whether `clip_codec` has its `reader` column (MaCrate 0.18.1; a 0.18.0 table lacks it until the first write).
+fn has_codec_reader_column(conn: &Connection) -> Result<bool> {
+    Ok(conn.query_row("SELECT EXISTS(SELECT 1 FROM pragma_table_info('clip_codec') WHERE name = 'reader')", [], |r| r.get::<_, bool>(0))?)
+}
 
 pub struct MetadataStore {
     conn: Connection,
@@ -159,6 +165,8 @@ pub struct MetadataStore {
     report: OpenReport,
     /// `clip_codec` exists ([`schema::CLIP_CODEC_DDL`]; created on first use).
     codec_table: std::cell::Cell<bool>,
+    /// `clip_codec` has its `reader` column ([`schema::CLIP_CODEC_READER_DDL`]; added on first write).
+    codec_reader: std::cell::Cell<bool>,
 }
 
 impl std::fmt::Debug for MetadataStore {
@@ -298,7 +306,15 @@ impl MetadataStore {
         }
         let codec_table =
             conn.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'clip_codec')", [], |r| r.get::<_, bool>(0))?;
-        let mut store = MetadataStore { conn, mounted_volumes, clock: Box::new(now_seconds), report, codec_table: std::cell::Cell::new(codec_table) };
+        let codec_reader = codec_table && has_codec_reader_column(&conn)?;
+        let mut store = MetadataStore {
+            conn,
+            mounted_volumes,
+            clock: Box::new(now_seconds),
+            report,
+            codec_table: std::cell::Cell::new(codec_table),
+            codec_reader: std::cell::Cell::new(codec_reader),
+        };
         store.report.search_backfilled = store.backfill_search_index_if_needed()?;
         Ok(store)
     }
@@ -393,7 +409,7 @@ impl MetadataStore {
         }
         upsert_search_row(&tx, row, tags)?;
         if let Some(codec) = codec {
-            tx.execute(CODEC_UPSERT, params![row.clip_id, codec, now])?;
+            tx.execute(CODEC_UPSERT, params![row.clip_id, codec, now, schema::CODEC_READER])?;
         }
         tx.commit()?;
         Ok(())
@@ -709,10 +725,21 @@ impl MetadataStore {
 
     // MARK: Codec (MaCrate 0.18; not Swift's)
 
+    /// Create `clip_codec` (with its `reader` column), or add the column to a 0.18.0 table. Another connection may
+    /// have added it since this one looked: a failed `ALTER` is an error only when the column is still missing.
     fn ensure_codec_table(&self) -> Result<()> {
         if !self.codec_table.get() {
             self.conn.execute_batch(schema::CLIP_CODEC_DDL)?;
             self.codec_table.set(true);
+        }
+        if !self.codec_reader.get() {
+            if !has_codec_reader_column(&self.conn)?
+                && let Err(e) = self.conn.execute_batch(schema::CLIP_CODEC_READER_DDL)
+                && !has_codec_reader_column(&self.conn)?
+            {
+                return Err(e.into());
+            }
+            self.codec_reader.set(true);
         }
         Ok(())
     }
@@ -731,22 +758,27 @@ impl MetadataStore {
         let now = self.now();
         let tx = self.conn.transaction()?;
         for (clip_id, codec) in codecs {
-            tx.execute(CODEC_UPSERT, params![clip_id, codec, now])?;
+            tx.execute(CODEC_UPSERT, params![clip_id, codec, now, schema::CODEC_READER])?;
         }
         tx.commit()?;
         Ok(())
     }
 
     /// The content ids of the rows under `prefix/` whose codec is recorded (the indexer reads the others' headers).
+    /// A label counts; an empty one ("read, none") only when today's readers wrote it
+    /// ([`schema::CODEC_READER`]): a clip read empty by an older reader (0.18.0 named no Matroska / WebM, AVI or MXF
+    /// codec, and its writes leave `reader` at 0) is read once more.
     pub fn codec_clip_ids_under(&self, prefix: &str) -> Result<HashSet<String>> {
         if !self.codec_table.get() {
             return Ok(HashSet::new());
         }
+        // Looked up each time: another connection (0.18.1's indexer beside this one) may have added the column.
+        let recorded = if has_codec_reader_column(&self.conn)? { "(k.codec != '' OR k.reader >= ?)" } else { "(k.codec != '' OR ? IS NULL)" };
         let (lo, hi) = prefix_range(prefix);
         Ok(strings(
             &self.conn,
-            "SELECT DISTINCT k.clip_id FROM clip_codec k JOIN clips c ON c.clip_id = k.clip_id\nWHERE c.current_path >= ? AND c.current_path < ?",
-            &[&lo, &hi],
+            &format!("SELECT DISTINCT k.clip_id FROM clip_codec k JOIN clips c ON c.clip_id = k.clip_id\nWHERE c.current_path >= ? AND c.current_path < ? AND {recorded}"),
+            &[&lo, &hi, &schema::CODEC_READER],
         )?
         .into_iter()
         .collect())

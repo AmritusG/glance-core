@@ -1,0 +1,12 @@
+# glance-core v0.9.10 gates, the home machine, 2026-12-08 (GLANCE_TESTFILES set, GLANCE_REQUIRE_GPU=1)
+# cargo fmt --all --check; cargo clippy --workspace --all-targets --release -- -D warnings; cargo test --workspace --release --no-fail-fast; cargo deny check; cargo build --release; tools/path-guard.sh check
+FMT_OK
+CLIPPY_OK
+DENY_OK
+BUILD_OK
+GUARD_OK
+tests: passed 482 failed 1
+failed: files_swift_parity test_media_reads_as_swift_reads_it (clipS_ProRes 4444.mov missing from the test media folder, as v0.9.3-v0.9.9)
+test output::tests::a_pixel_request_is_what_put_the_projector_output_on_the_panel ... ok
+test output::tests::a_remembered_screen_is_found_by_id_then_by_name_after_a_replug ... ok
+test output::tests::an_output_lands_on_its_screens_bounds_whatever_the_main_screens_scale ... ok

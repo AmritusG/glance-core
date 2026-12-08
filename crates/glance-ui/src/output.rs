@@ -9,6 +9,7 @@
 use glance_gpu::Gpu;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+use winit::dpi::{LogicalPosition, LogicalSize, PhysicalPosition, PhysicalSize};
 use winit::event_loop::ActiveEventLoop;
 use winit::monitor::MonitorHandle;
 #[cfg(not(target_os = "macos"))]
@@ -121,6 +122,14 @@ fn fs(v: V) -> @location(0) vec4<f32> {
 }
 "#;
 
+/// The monitor's bounds in points, from winit's pixels (`position` and `size` are the monitor's points times ITS
+/// scale). A window is asked for in points (v0.9.10): winit's macOS turns a window's pixel request into points with the
+/// MAIN screen's scale, so a pixel request put an output on a 1x projector beside a 2x panel at half its place, on the
+/// panel; a point request passes unchanged.
+fn frame_in_points(position: PhysicalPosition<i32>, size: PhysicalSize<u32>, scale: f64) -> (LogicalPosition<f64>, LogicalSize<f64>) {
+    (position.to_logical(scale), size.to_logical(scale))
+}
+
 pub(crate) struct Output {
     pub(crate) window: Arc<Window>,
     pub(crate) screen: Screen,
@@ -140,7 +149,8 @@ pub(crate) struct Output {
 
 impl Output {
     pub(crate) fn open(el: &ActiveEventLoop, gpu: &Gpu, monitor: MonitorHandle, screen: Screen) -> Result<Output, String> {
-        let attrs = WindowAttributes::default().with_title("Output").with_decorations(false).with_position(monitor.position()).with_inner_size(monitor.size());
+        let (position, size) = frame_in_points(monitor.position(), monitor.size(), monitor.scale_factor());
+        let attrs = WindowAttributes::default().with_title("Output").with_decorations(false).with_position(position).with_inner_size(size);
         // macOS: an undecorated window over the whole screen at the show level (glance_platform::set_show_window),
         // not winit's borderless full screen, which puts its own window level back and leaves the menu bar over the
         // show on a second screen. Elsewhere: borderless full screen on that monitor.
@@ -325,6 +335,42 @@ mod tests {
     fn screen(id: &str, size: (u32, u32)) -> Screen {
         let name = id.split(['#', '@']).next().unwrap_or(id).to_string();
         Screen { id: id.into(), name, size, position: (0, 0), refresh_millihertz: None, has_main_window: false }
+    }
+
+    /// The display arrangement as macOS gives it (CGDisplayBounds, points; each display's scale) and the main screen's
+    /// scale: winit's monitor reports points x that display's scale, and winit turns the window request into points
+    /// with the main screen's scale. The window must land on the display's bounds.
+    fn placed(bounds: (f64, f64, f64, f64), scale: f64, main_scale: f64) -> (f64, f64, f64, f64) {
+        let position = LogicalPosition::new(bounds.0, bounds.1).to_physical::<i32>(scale);
+        let size = LogicalSize::new(bounds.2, bounds.3).to_physical::<u32>(scale);
+        let (p, s) = frame_in_points(position, size, scale);
+        // winit 0.30.13, macOS window_delegate.rs: `position.to_logical(main scale)`, `size.to_logical(main scale)`.
+        // The request is a winit Position / Size, as WindowAttributes holds it.
+        let (p, s) = (winit::dpi::Position::from(p).to_logical::<f64>(main_scale), winit::dpi::Size::from(s).to_logical::<f64>(main_scale));
+        (p.x, p.y, s.width, s.height)
+    }
+
+    #[test]
+    fn an_output_lands_on_its_screens_bounds_whatever_the_main_screens_scale() {
+        // Amrit's PT-RZ570 (1920 x 1200, 1x) right of the Retina panel (3456 x 2234 px, 2x, main: 1728 x 1117 pt).
+        assert_eq!(placed((1728.0, 0.0, 1920.0, 1200.0), 1.0, 2.0), (1728.0, 0.0, 1920.0, 1200.0));
+        // A 2x display (3840 x 2160 px) right of / left of / above a 1x main screen (1920 x 1080).
+        assert_eq!(placed((1920.0, 0.0, 1920.0, 1080.0), 2.0, 1.0), (1920.0, 0.0, 1920.0, 1080.0));
+        assert_eq!(placed((-1920.0, 0.0, 1920.0, 1080.0), 2.0, 1.0), (-1920.0, 0.0, 1920.0, 1080.0));
+        assert_eq!(placed((0.0, -1080.0, 1920.0, 1080.0), 2.0, 1.0), (0.0, -1080.0, 1920.0, 1080.0));
+        // A 1x display left of / above a 2x main screen.
+        assert_eq!(placed((-1920.0, 0.0, 1920.0, 1200.0), 1.0, 2.0), (-1920.0, 0.0, 1920.0, 1200.0));
+        assert_eq!(placed((0.0, -1200.0, 1920.0, 1200.0), 1.0, 2.0), (0.0, -1200.0, 1920.0, 1200.0));
+        // Same scales: unchanged from before.
+        assert_eq!(placed((1728.0, 0.0, 1728.0, 1117.0), 2.0, 2.0), (1728.0, 0.0, 1728.0, 1117.0));
+    }
+
+    #[test]
+    fn a_pixel_request_is_what_put_the_projector_output_on_the_panel() {
+        // The v0.9.9 request (pixels) through winit's main-scale conversion: (864, 0) 960 x 600 points, on the panel.
+        let (p, s) = (PhysicalPosition::new(1728, 0), PhysicalSize::new(1920u32, 1200));
+        let (p, s) = (winit::dpi::Position::from(p).to_logical::<f64>(2.0), winit::dpi::Size::from(s).to_logical::<f64>(2.0));
+        assert_eq!((p.x, p.y, s.width, s.height), (864.0, 0.0, 960.0, 600.0));
     }
 
     #[test]

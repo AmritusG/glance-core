@@ -11,10 +11,14 @@
 //!   plus its `stts` delta, frames ÷ that, the sample-entry size. Read from DXVKit Plus's demux of the first video
 //!   track.
 //! - Everything else — [`container_info`], a port of MaCrate's own `ContainerDurationReader` (`moov > mvhd`, the
-//!   first `vide` track's `mdhd` / `stts` / `stsd` / `tkhd`). Matroska, AVI, WebM and MXF have no `moov`: nothing.
+//!   first `vide` track's `mdhd` / `stts` / `stsd` / `tkhd`). Matroska, AVI, WebM and MXF have no `moov`: no
+//!   duration, rate or size.
 //!
 //! The same read names the codec ([`VideoCodec`]: the sample-entry FourCC, and for DXV the variant the first packet
-//! states), at no extra cost — the label MaCrate 0.18 shows on every clip and sorts by.
+//! states), at no extra cost — the label MaCrate 0.18 shows on every clip and sorts by. A file without a QuickTime
+//! video track is asked of DXVKit Plus's `container_codec` (MaCrate 0.18.1): Matroska / WebM, AVI and MXF name their
+//! codec in their headers (the first video track's codec ID, the first video stream's `biCompression`, the first
+//! picture descriptor's coding label). An identifier it has no name for gives no codec: nothing is guessed.
 //!
 //! No decoder is copied here: DXV and HAP tables come from DXVKit Plus (through glance-media); only MaCrate's
 //! arithmetic over them is ported. What a failure leaves: [`HeaderInfo`] with `None`s; the index stores the
@@ -36,25 +40,29 @@ pub struct HeaderInfo {
     /// Display size: DXV / HAP the demuxed size (never padded to 16), other codecs the sample-entry size turned
     /// by a quarter-turn track matrix.
     pub size: Option<(u32, u32)>,
-    /// The first video track's codec (`None`: no `moov` video track, e.g. Matroska, AVI, MXF, or an unreadable file).
+    /// The first video track's codec (`None`: no video track with a codec we can name, or an unreadable file).
     pub codec: Option<VideoCodec>,
 }
 
-/// A clip's video codec as its header names it: the first video track's sample-entry FourCC and, for DXV, the
-/// variant its first packet states.
+/// A clip's video codec as its header names it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct VideoCodec {
-    pub fourcc: [u8; 4],
-    pub dxv: Option<DxvVariant>,
+pub enum VideoCodec {
+    /// A QuickTime / MP4 file: the first video track's sample-entry FourCC and, for DXV, the variant its first packet
+    /// states.
+    SampleEntry { fourcc: [u8; 4], dxv: Option<DxvVariant> },
+    /// A Matroska / WebM, AVI or MXF file: the name DXVKit Plus's `container_codec` gives its first video codec.
+    Container(&'static str),
 }
 
 impl VideoCodec {
     /// The label shown and sorted by: the DXV variant's ([`dxv_label`]); else DXVKit Plus's name for the FourCC
-    /// (`HAP Q`, `ProRes 4444`, `H.264`, …, the table the preview's codec name comes from) or the FourCC itself.
+    /// (`HAP Q`, `ProRes 4444`, `H.264`, …, the table the preview's codec name comes from) or the FourCC itself; for
+    /// the other containers the name their header's identifier has (`VP9`, `DNxHR`, `ProRes 422 HQ`, …).
     pub fn label(&self) -> String {
-        match self.dxv {
-            Some(v) => dxv_label(v).to_string(),
-            None => glance_media::names::codec_label(&self.fourcc),
+        match *self {
+            VideoCodec::SampleEntry { dxv: Some(v), .. } => dxv_label(v).to_string(),
+            VideoCodec::SampleEntry { fourcc, dxv: None } => glance_media::names::codec_label(&fourcc),
+            VideoCodec::Container(name) => name.to_string(),
         }
     }
 }
@@ -103,14 +111,20 @@ pub fn is_hap_fourcc(fourcc: &[u8; 4]) -> bool {
     matches!(fourcc, b"Hap1" | b"Hap5" | b"HapY" | b"HapM" | b"HapA")
 }
 
-/// `DurationExtractor.extractInfo`: duration, rate and size from one header read, routed by codec; and the codec.
+/// `DurationExtractor.extractInfo`: duration, rate and size from one header read, routed by codec; and the codec
+/// (for a Matroska / WebM, AVI or MXF file the codec alone).
 pub fn extract_info(path: &Path) -> HeaderInfo {
-    let Some(cc) = glance_media::first_video_fourcc(path) else { return container_info(path) };
-    let fourcc_only = Some(VideoCodec { fourcc: cc, dxv: None });
+    let Some(cc) = glance_media::first_video_fourcc(path) else {
+        return match glance_media::container_codec::container_video_codec(path) {
+            Some(found) => HeaderInfo { codec: found.name().map(VideoCodec::Container), ..HeaderInfo::NONE },
+            None => container_info(path),
+        };
+    };
+    let fourcc_only = Some(VideoCodec::SampleEntry { fourcc: cc, dxv: None });
     if is_dxv_fourcc(&cc) {
         let (info, variant) = dxv_info(path);
         let info = info.unwrap_or(HeaderInfo::NONE);
-        return HeaderInfo { codec: Some(VideoCodec { fourcc: cc, dxv: variant }), ..info };
+        return HeaderInfo { codec: Some(VideoCodec::SampleEntry { fourcc: cc, dxv: variant }), ..info };
     }
     let info = if is_hap_fourcc(&cc) { hap_info(path).unwrap_or(HeaderInfo::NONE) } else { container_info(path) };
     HeaderInfo { codec: fourcc_only, ..info }

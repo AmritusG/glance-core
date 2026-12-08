@@ -1,0 +1,26 @@
+# Live proof, the home machine, 2026-12-08: release build of crates/glance-ui/examples/output_place.rs (the real Output::open
+# through glance_ui::run), output on Amrit's PT-RZ570 (1920 x 1200, 1x, right of the 2x built-in panel, which is main);
+# measured while held by measure.swift (CGWindowListCopyWindowInfo / CGDisplayBounds / NSScreen backingScaleFactor).
+# The layer-1000 window is the output (glance_platform::set_show_window); the layer-0 one is the probe's own window.
+
+== before (v0.9.9 Output::open)
+SCREEN "Built-in Retina Display#1" "Built-in Retina Display" 3456x2234 px at (0, 0) px
+SCREEN "PT-RZ570#3" "PT-RZ570" 1920x1200 px at (1728, 0) px
+OPEN "PT-RZ570#3" pid 52847
+OUTPUT "PT-RZ570#3" frame 1920x1200 px
+DISPLAY 1 bounds (0, 0) 1728 x 1117 pt scale 2.0 main
+DISPLAY 3 bounds (1728, 0) 1920 x 1200 pt scale 1.0
+WINDOW layer 1000 bounds (864, 33) 960 x 600 pt matches no display's bounds
+WINDOW layer 0 bounds (704, 232) 320 x 232 pt matches no display's bounds
+exit 0
+
+== after (v0.9.10 Output::open, points)
+SCREEN "Built-in Retina Display#1" "Built-in Retina Display" 3456x2234 px at (0, 0) px
+SCREEN "PT-RZ570#3" "PT-RZ570" 1920x1200 px at (1728, 0) px
+OPEN "PT-RZ570#3" pid 53365
+OUTPUT "PT-RZ570#3" frame 1920x1200 px
+DISPLAY 1 bounds (0, 0) 1728 x 1117 pt scale 2.0 main
+DISPLAY 3 bounds (1728, 0) 1920 x 1200 pt scale 1.0
+WINDOW layer 1000 bounds (1728, 0) 1920 x 1200 pt == bounds of display 3
+WINDOW layer 0 bounds (704, 232) 320 x 232 pt matches no display's bounds
+exit 0
