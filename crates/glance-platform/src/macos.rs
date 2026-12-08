@@ -464,6 +464,32 @@ pub fn set_show_window(handle: raw_window_handle::RawWindowHandle) -> Result<(),
     Ok(())
 }
 
+/// Put a show window exactly on a display before it is first shown (v0.9.12): no opening animation
+/// (`NSWindowAnimationBehaviorNone`; the window server's zoom overshoots to 100.1 %, one point onto the next display,
+/// for ~70 ms) and the frame set to the display's bounds (`setFrame:display:`, which AppKit does not push below a
+/// menu bar as it does a window it creates; with "Displays have separate Spaces" every display has one). `display` is
+/// the `CGDirectDisplayID` (winit's `native_id`). Call it while the window is hidden, then show it. Main thread only.
+pub fn place_show_window(handle: raw_window_handle::RawWindowHandle, display: u32) -> Result<(), PlatformError> {
+    let window = window_of(handle)?;
+    let b = objc2_core_graphics::CGDisplayBounds(display);
+    if b.size.width <= 0.0 || b.size.height <= 0.0 {
+        return Err(PlatformError::Os(format!("display {display} has no bounds")));
+    }
+    // AppKit's origin is the bottom-left of the main display (the one with the menu bar, CGMainDisplayID).
+    let primary = objc2_core_graphics::CGDisplayBounds(objc2_core_graphics::CGMainDisplayID());
+    let (x, y, w, h) = appkit_frame((b.origin.x, b.origin.y, b.size.width, b.size.height), primary.size.height);
+    window.setAnimationBehavior(objc2_app_kit::NSWindowAnimationBehavior::None);
+    window.setFrame_display(objc2_foundation::NSRect::new(objc2_foundation::NSPoint::new(x, y), objc2_foundation::NSSize::new(w, h)), true);
+    Ok(())
+}
+
+/// A display's bounds as CoreGraphics gives them (points, top-left origin, y down) in AppKit's screen coordinates
+/// (bottom-left origin at the main display's bottom-left, y up).
+fn appkit_frame(bounds: (f64, f64, f64, f64), primary_height: f64) -> (f64, f64, f64, f64) {
+    let (x, y, w, h) = bounds;
+    (x, primary_height - (y + h), w, h)
+}
+
 static CURSOR_HIDDEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Hide or show the pointer app-wide (`NSCursor.hide` / `unhide`, kept balanced; v0.6.0). macOS hides it only while
@@ -833,6 +859,17 @@ pub fn screen_names() -> Result<Vec<(u32, String)>, PlatformError> {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
     use super::*;
+
+    /// CoreGraphics' display bounds (top-left, y down) in AppKit's coordinates (bottom-left of the main display, y up).
+    #[test]
+    fn a_displays_bounds_turn_into_appkit_coordinates() {
+        // Amrit's PT-RZ570 (1920 x 1200 pt) right of the 2x panel (main, 1728 x 1117 pt), tops aligned.
+        assert_eq!(appkit_frame((1728.0, 0.0, 1920.0, 1200.0), 1117.0), (1728.0, -83.0, 1920.0, 1200.0));
+        // The main display itself; a display above it and one below it.
+        assert_eq!(appkit_frame((0.0, 0.0, 1728.0, 1117.0), 1117.0), (0.0, 0.0, 1728.0, 1117.0));
+        assert_eq!(appkit_frame((0.0, -1080.0, 1920.0, 1080.0), 1117.0), (0.0, 1117.0, 1920.0, 1080.0));
+        assert_eq!(appkit_frame((-200.0, 1117.0, 1920.0, 1080.0), 1117.0), (-200.0, -1080.0, 1920.0, 1080.0));
+    }
 
     /// Every value type the family stores goes in and comes out unchanged, through the real
     /// `cfprefsd` (a throw-away domain, removed after).

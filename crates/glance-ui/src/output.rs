@@ -156,15 +156,21 @@ impl Output {
         // show on a second screen. Elsewhere: borderless full screen on that monitor.
         #[cfg(not(target_os = "macos"))]
         let attrs = attrs.with_fullscreen(Some(Fullscreen::Borderless(Some(monitor))));
+        // macOS (v0.9.12): created hidden, put exactly on the display's bounds with no opening animation, then shown.
+        // Shown at creation, AppKit kept it below a menu bar (33 points low) and the window server's opening zoom
+        // overshot it by a point onto the next display for ~70 ms (ControlEhr's 20 ms snapshots).
         #[cfg(target_os = "macos")]
-        let _ = monitor;
+        let attrs = attrs.with_visible(false);
         let window = Arc::new(el.create_window(attrs).map_err(|e| e.to_string())?);
         window.set_cursor_visible(false);
         #[cfg(target_os = "macos")]
         {
+            use winit::platform::macos::MonitorHandleExtMacOS;
             use winit::raw_window_handle::HasWindowHandle;
             let handle = window.window_handle().map_err(|e| e.to_string())?;
             glance_platform::set_show_window(handle.as_raw()).map_err(|e| e.to_string())?;
+            glance_platform::place_show_window(handle.as_raw(), monitor.native_id()).map_err(|e| e.to_string())?;
+            window.set_visible(true);
         }
         let surface = gpu.instance.create_surface(window.clone()).map_err(|e| e.to_string())?;
         let caps = surface.get_capabilities(&gpu.adapter);

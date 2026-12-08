@@ -1,0 +1,960 @@
+# Live proof, the home machine, 2026-12-08: release builds of crates/glance-ui/examples/output_place.rs (the real
+# Output::open through glance_ui::run), measured from outside by snapshots.swift: a snapshot on a fixed 20 ms schedule
+# from before the window exists (CGWindowListCopyWindowInfo kCGWindowBounds of the layer-1000 output window; times from
+# its first appearance), compared with CGDisplayBounds. Output held 3 s. Displays: the built-in panel (2x, main, a 33 pt
+# menu bar) and Amrit's PT-RZ570 (1920 x 1200, 1x) right of it. NSScreen.screensHaveSeparateSpaces is false on this
+# Mac, so the projector shows no menu bar (its visibleFrame equals its frame); the panel's menu bar is the menu-bar case.
+# before = v0.9.11 (9adc42b) Output::open: shown at creation. after = v0.9.12: created hidden, set_show_window,
+# place_show_window (animationBehavior None, setFrame:display: to CGDisplayBounds), then shown.
+
+== before, projector
+SCREEN "Built-in Retina Display#1" "Built-in Retina Display" 3456x2234 px at (0, 0) px
+SCREEN "PT-RZ570#3" "PT-RZ570" 1920x1200 px at (1728, 0) px
+OUTPUT "PT-RZ570#3" frame 1920x1200 px
+exit 0
+DISPLAY 1 bounds (0, 0) 1728 x 1117 pt scale 2.0 main
+DISPLAY 3 bounds (1728, 0) 1920 x 1200 pt scale 1.0
+SNAP +   0 ms bounds (1743, 9) 1890 x 1182 matches no display's bounds; covers display 3
+SNAP +  22 ms bounds (1739, 7) 1898 x 1186 matches no display's bounds; covers display 3
+SNAP +  38 ms bounds (1736, 5) 1904 x 1190 matches no display's bounds; covers display 3
+SNAP +  62 ms bounds (1731, 2) 1914 x 1196 matches no display's bounds; covers display 3
+SNAP +  79 ms bounds (1730, 1) 1916 x 1198 matches no display's bounds; covers display 3
+SNAP + 101 ms bounds (1729, 0) 1918 x 1200 matches no display's bounds; covers display 3
+SNAP + 119 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 142 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 159 ms bounds (1727, 0) 1922 x 1200 matches no display's bounds; covers display 1, 3
+SNAP + 180 ms bounds (1727, 0) 1922 x 1200 matches no display's bounds; covers display 1, 3
+SNAP + 202 ms bounds (1727, 0) 1922 x 1200 matches no display's bounds; covers display 1, 3
+SNAP + 222 ms bounds (1727, 0) 1922 x 1200 matches no display's bounds; covers display 1, 3
+SNAP + 240 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 262 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 281 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 302 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 319 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 342 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 359 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 379 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 400 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 421 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 438 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 460 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 478 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 499 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 519 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 539 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 559 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 579 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 598 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 618 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 641 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 662 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 679 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 701 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 719 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 741 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 762 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 781 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 799 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 819 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 841 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 861 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 881 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 900 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 919 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 942 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 961 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 980 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 998 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1019 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1041 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1058 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1082 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1100 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1122 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1140 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1158 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1181 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1198 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1221 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1241 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1260 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1282 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1300 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1318 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1339 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1362 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1379 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1401 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1421 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1440 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1461 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1480 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1501 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1520 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1541 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1561 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1579 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1602 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1621 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1640 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1661 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1679 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1702 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1721 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1742 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1759 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1782 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1800 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1819 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1842 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1861 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1881 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1898 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1921 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1942 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1961 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1979 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2002 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2020 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2038 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2061 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2078 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2099 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2118 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2140 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2161 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2180 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2202 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2220 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2242 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2262 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2282 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2301 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2319 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2339 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2361 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2381 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2400 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2420 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2442 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2460 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2478 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2502 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2520 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2541 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2562 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2578 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2600 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2619 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2640 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2662 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2682 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2698 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2721 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2741 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2762 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2780 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2802 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2821 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2840 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2858 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2880 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2902 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2921 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2941 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2962 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SUMMARY snapshots 149, equal to a display's bounds 139, covering more than one display 4
+
+== after, projector, run 1
+SCREEN "Built-in Retina Display#1" "Built-in Retina Display" 3456x2234 px at (0, 0) px
+SCREEN "PT-RZ570#3" "PT-RZ570" 1920x1200 px at (1728, 0) px
+OUTPUT "PT-RZ570#3" frame 1920x1200 px
+exit 0
+DISPLAY 1 bounds (0, 0) 1728 x 1117 pt scale 2.0 main
+DISPLAY 3 bounds (1728, 0) 1920 x 1200 pt scale 1.0
+SNAP +   0 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  19 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  40 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  61 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  80 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 101 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 121 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 140 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 161 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 180 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 198 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 220 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 240 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 261 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 280 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 297 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 319 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 337 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 361 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 378 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 401 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 421 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 441 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 461 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 479 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 501 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 521 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 538 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 558 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 581 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 600 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 619 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 640 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 659 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 681 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 699 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 720 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 741 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 758 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 781 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 801 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 821 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 839 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 860 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 878 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 901 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 921 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 938 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 959 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 977 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1001 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1021 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1038 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1061 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1077 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1099 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1120 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1138 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1161 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1177 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1201 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1221 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1240 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1261 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1277 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1300 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1319 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1339 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1358 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1378 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1401 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1421 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1441 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1460 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1481 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1500 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1520 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1541 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1557 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1581 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1600 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1617 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1638 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1661 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1680 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1698 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1721 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1740 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1758 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1777 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1801 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1821 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1841 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1858 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1880 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1900 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1921 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1939 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1961 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1979 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2000 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2021 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2041 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2059 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2077 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2098 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2121 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2139 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2161 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2178 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2200 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2219 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2239 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2261 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2277 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2298 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2321 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2339 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2358 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2380 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2400 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2420 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2441 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2459 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2480 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2500 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2521 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2539 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2559 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2579 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2600 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2621 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2640 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2658 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2680 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2699 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2721 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2740 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2759 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2780 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2797 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2821 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2841 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2861 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2880 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2900 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2921 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2940 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2960 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2980 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SUMMARY snapshots 150, equal to a display's bounds 150, covering more than one display 0
+
+== after, projector, run 2
+SCREEN "Built-in Retina Display#1" "Built-in Retina Display" 3456x2234 px at (0, 0) px
+SCREEN "PT-RZ570#3" "PT-RZ570" 1920x1200 px at (1728, 0) px
+OUTPUT "PT-RZ570#3" frame 1920x1200 px
+exit 0
+DISPLAY 1 bounds (0, 0) 1728 x 1117 pt scale 2.0 main
+DISPLAY 3 bounds (1728, 0) 1920 x 1200 pt scale 1.0
+SNAP +   0 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  20 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  37 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  57 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  78 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 100 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 119 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 138 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 161 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 178 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 199 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 219 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 240 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 259 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 277 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 300 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 317 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 341 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 358 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 380 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 400 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 419 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 436 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 461 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 480 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 500 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 520 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 540 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 560 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 578 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 600 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 620 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 638 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 658 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 678 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 699 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 717 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 738 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 760 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 779 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 800 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 820 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 836 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 857 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 877 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 897 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 916 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 941 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 960 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 978 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 997 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1019 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1037 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1058 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1081 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1100 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1118 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1139 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1158 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1178 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1198 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1219 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1240 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1260 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1278 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1299 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1320 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1339 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1357 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1381 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1398 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1420 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1436 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1461 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1479 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1497 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1518 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1540 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1558 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1580 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1599 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1620 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1640 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1660 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1679 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1699 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1720 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1740 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1760 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1779 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1797 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1818 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1839 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1858 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1879 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1900 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1919 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1940 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1956 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1979 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1999 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2017 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2036 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2060 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2078 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2100 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2118 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2139 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2158 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2179 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2196 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2217 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2241 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2257 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2278 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2299 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2319 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2340 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2358 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2379 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2400 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2419 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2440 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2457 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2477 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2500 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2518 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2539 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2557 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2576 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2599 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2620 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2639 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2657 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2680 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2699 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2720 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2740 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2760 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2779 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2799 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2820 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2838 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2859 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2878 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2900 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2920 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2938 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2959 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2978 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SUMMARY snapshots 150, equal to a display's bounds 150, covering more than one display 0
+
+== after, projector, run 3
+SCREEN "Built-in Retina Display#1" "Built-in Retina Display" 3456x2234 px at (0, 0) px
+SCREEN "PT-RZ570#3" "PT-RZ570" 1920x1200 px at (1728, 0) px
+OUTPUT "PT-RZ570#3" frame 1920x1200 px
+exit 0
+DISPLAY 1 bounds (0, 0) 1728 x 1117 pt scale 2.0 main
+DISPLAY 3 bounds (1728, 0) 1920 x 1200 pt scale 1.0
+SNAP +   0 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  22 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  41 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  62 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +  82 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 100 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 119 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 142 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 160 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 180 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 199 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 222 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 241 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 262 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 282 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 301 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 322 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 341 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 361 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 380 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 401 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 421 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 442 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 459 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 479 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 502 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 522 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 541 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 561 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 581 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 602 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 622 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 642 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 659 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 681 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 699 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 722 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 741 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 762 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 780 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 801 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 821 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 841 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 862 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 879 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 901 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 920 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 940 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 961 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 978 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP + 998 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1019 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1039 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1062 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1080 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1101 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1122 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1138 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1163 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1180 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1201 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1219 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1239 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1261 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1281 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1301 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1320 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1338 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1361 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1381 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1401 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1422 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1440 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1461 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1481 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1501 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1521 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1541 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1559 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1578 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1598 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1620 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1642 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1659 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1681 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1700 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1722 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1741 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1761 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1780 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1798 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1819 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1842 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1859 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1880 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1899 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1922 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1941 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1961 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +1980 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2001 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2018 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2042 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2062 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2082 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2101 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2122 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2141 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2159 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2181 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2198 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2222 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2241 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2262 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2280 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2299 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2318 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2342 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2361 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2380 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2399 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2419 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2442 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2458 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2482 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2501 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2521 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2541 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2561 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2581 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2601 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2622 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2639 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2661 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2681 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2701 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2722 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2738 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2763 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2778 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2803 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2821 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2840 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2859 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2881 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2901 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2918 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2942 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2961 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +2982 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SNAP +3000 ms bounds (1728, 0) 1920 x 1200 == bounds of display 3; covers display 3
+SUMMARY snapshots 151, equal to a display's bounds 151, covering more than one display 0
+
+== before, panel
+SCREEN "Built-in Retina Display#1" "Built-in Retina Display" 3456x2234 px at (0, 0) px
+SCREEN "PT-RZ570#3" "PT-RZ570" 1920x1200 px at (1728, 0) px
+OUTPUT "Built-in Retina Display#1" frame 3456x2234 px
+exit 0
+DISPLAY 1 bounds (0, 0) 1728 x 1117 pt scale 2.0 main
+DISPLAY 3 bounds (1728, 0) 1920 x 1200 pt scale 1.0
+SNAP +   0 ms bounds (12, 8) 1704 x 1101 matches no display's bounds; covers display 1
+SNAP +  21 ms bounds (9, 6) 1710 x 1105 matches no display's bounds; covers display 1
+SNAP +  38 ms bounds (6, 4) 1716 x 1109 matches no display's bounds; covers display 1
+SNAP +  62 ms bounds (3, 2) 1722 x 1113 matches no display's bounds; covers display 1
+SNAP +  79 ms bounds (2, 1) 1724 x 1115 matches no display's bounds; covers display 1
+SNAP +  98 ms bounds (1, 0) 1726 x 1117 matches no display's bounds; covers display 1
+SNAP + 118 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 142 ms bounds (-1, -1) 1730 x 1119 matches no display's bounds; covers display 1, 3
+SNAP + 161 ms bounds (-1, -1) 1730 x 1119 matches no display's bounds; covers display 1, 3
+SNAP + 178 ms bounds (-1, -1) 1730 x 1119 matches no display's bounds; covers display 1, 3
+SNAP + 202 ms bounds (-1, -1) 1730 x 1119 matches no display's bounds; covers display 1, 3
+SNAP + 221 ms bounds (-1, -1) 1730 x 1119 matches no display's bounds; covers display 1, 3
+SNAP + 238 ms bounds (-1, 0) 1730 x 1117 matches no display's bounds; covers display 1, 3
+SNAP + 262 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 281 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 299 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 319 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 341 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 360 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 380 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 400 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 418 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 442 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 460 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 479 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 501 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 521 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 541 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 560 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 581 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 601 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 621 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 639 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 662 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 681 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 700 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 720 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 742 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 760 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 781 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 801 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 821 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 841 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 861 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 881 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 902 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 919 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 942 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 958 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 980 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1001 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1019 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1039 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1060 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1078 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1100 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1121 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1138 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1161 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1180 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1202 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1221 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1238 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1260 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1281 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1300 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1320 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1341 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1360 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1379 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1400 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1419 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1440 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1460 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1480 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1500 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1519 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1542 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1561 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1580 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1600 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1618 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1640 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1659 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1678 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1701 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1721 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1739 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1762 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1781 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1800 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1820 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1842 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1861 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1881 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1898 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1919 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1942 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1960 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1980 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2001 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2020 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2042 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2059 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2082 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2099 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2122 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2140 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2158 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2181 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2199 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2218 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2242 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2259 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2280 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2298 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2322 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2341 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2360 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2380 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2400 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2421 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2441 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2460 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2481 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2501 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2518 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2542 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2561 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2579 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2599 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2621 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2641 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2659 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2681 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2700 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2721 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2739 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2762 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2781 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2798 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2822 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2838 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2860 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2880 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2902 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2920 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2942 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2960 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SUMMARY snapshots 149, equal to a display's bounds 137, covering more than one display 6
+
+== after, panel
+SCREEN "Built-in Retina Display#1" "Built-in Retina Display" 3456x2234 px at (0, 0) px
+SCREEN "PT-RZ570#3" "PT-RZ570" 1920x1200 px at (1728, 0) px
+OUTPUT "Built-in Retina Display#1" frame 3456x2234 px
+exit 0
+DISPLAY 1 bounds (0, 0) 1728 x 1117 pt scale 2.0 main
+DISPLAY 3 bounds (1728, 0) 1920 x 1200 pt scale 1.0
+SNAP +   0 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +  18 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +  39 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +  60 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +  79 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 100 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 120 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 140 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 160 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 180 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 197 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 221 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 240 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 260 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 277 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 300 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 320 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 340 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 357 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 381 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 400 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 419 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 440 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 460 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 480 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 500 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 520 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 539 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 561 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 579 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 599 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 620 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 638 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 660 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 678 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 701 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 718 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 741 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 757 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 781 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 800 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 820 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 840 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 859 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 879 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 901 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 917 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 937 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 958 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP + 977 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1001 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1020 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1040 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1059 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1079 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1101 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1120 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1140 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1159 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1180 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1200 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1219 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1241 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1257 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1277 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1301 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1318 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1337 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1361 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1379 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1399 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1419 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1440 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1460 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1480 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1500 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1518 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1540 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1560 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1579 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1599 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1621 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1638 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1657 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1678 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1701 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1720 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1739 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1760 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1780 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1799 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1820 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1839 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1860 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1879 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1900 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1918 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1940 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1958 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1980 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +1999 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2018 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2038 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2061 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2077 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2101 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2119 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2140 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2160 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2180 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2198 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2218 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2241 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2260 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2277 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2298 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2320 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2339 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2360 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2378 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2401 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2419 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2440 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2460 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2480 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2500 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2520 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2539 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2558 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2580 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2600 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2619 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2638 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2659 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2678 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2700 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2718 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2741 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2757 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2778 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2801 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2819 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2840 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2860 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2879 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2901 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2918 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2937 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SNAP +2960 ms bounds (0, 0) 1728 x 1117 == bounds of display 1; covers display 1
+SUMMARY snapshots 149, equal to a display's bounds 149, covering more than one display 0

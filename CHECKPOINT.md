@@ -1,5 +1,16 @@
 # glance-core CHECKPOINT
 
+Wave: output-window-on-projector-addendum (v0.9.12) — IN PROGRESS 2026-12-08. Brief: ~/claude-handoffs/glance-core_2026-12-08_output-window-on-projector-addendum_brief.md (from ControlEhr). Machine: the home machine. Built on v0.9.11 (main; v0.9.10 is under it). Previous wave: library-container-codecs (v0.9.11, below).
+
+## DONE
+- CHANGE: glance-platform place_show_window (animationBehavior None; setFrame:display: to CGDisplayBounds in AppKit coordinates, appkit_frame); glance-ui Output::open on macOS creates the window hidden, set_show_window, place_show_window, then shows it. Version 0.9.12.
+- PROOF: docs/data/output-window-on-projector-addendum/live.txt (snapshots.swift, fixed 20 ms schedule, gap median 20 ms, max 25). Projector (1x beside the 2x main panel): before (v0.9.11) 139 / 149 snapshots on the bounds, the opening zoom from (1743, 9) 1890 x 1182 and an overshoot to (1727, 0) 1922 x 1200 over the panel for 4 snapshots (~60-80 ms); after 150 / 150, 150 / 150, 151 / 151 from the first appearance. Panel (main, 33 pt menu bar): before 137 / 149 (overshoot (-1, -1) 1730 x 1119 onto the projector for 6 snapshots); after 149 / 149. Unit test: macos::tests::a_displays_bounds_turn_into_appkit_coordinates.
+- NOT REPRODUCED: the 33 pt menu-bar push with the v0.9.10 point request (before runs land at y = 0 once the zoom ends); NSScreen.screensHaveSeparateSpaces is false on this Mac, so the projector has no menu bar of its own. setFrame:display: covers that case by construction; not measured with separate Spaces on (it needs a logout).
+
+## NEXT
+- Gates (GLANCE_TESTFILES set, GLANCE_REQUIRE_GPU=1) -> docs/data/output-window-on-projector-addendum/gates.txt; handoff docs/handoffs/output-window-on-projector-addendum.md; commit; tools/push-main.sh; tag v0.9.12; ControlEhr note -r2 (the old one to ~/claude-handoffs/_superseded/); sweep --apply; mailbox result.
+
+---
 Wave: library-container-codecs (v0.9.11) — CLOSED 2026-12-08. Brief: ~/claude-handoffs/macrate-rs_2026-12-08_codec-labels-all-formats-and-tidy_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave: output-window-on-projector (v0.9.10, below).
 
 ## DONE
@@ -57,7 +68,7 @@ Wave: syphon-row-order (v0.9.8) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/
 - Nothing queued for this wave. ControlEhr drops its own flip when it moves to v0.9.8 (its note). Carried over: clipS_ProRes 4444.mov still missing from the test media folder (Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
 
 ## STATE
-- SWEEP (cc-kit SessionEnd dry run, 2026-12-07 23:35): 2,150.1 MB regenerable + 0.0 MB uncited evidence left in this repo's paths; last `sweep --apply`: 2026-12-07 23:07. Repo busy: pid 74224 zsh: cwd ~/Documents/claude/native-builds/rust/glance-core. Run `sweep` to list, `sweep --apply` at CLOSE.
+- SWEEP (cc-kit SessionEnd dry run, 2026-12-08 18:30): 2,160.0 MB regenerable + 0.0 MB uncited evidence left in this repo's paths; last `sweep --apply`: 2026-12-08 07:48. Run `sweep` to list, `sweep --apply` at CLOSE.
 - Other sessions push to glance-core main from their own clones (GlancEhr's did, v0.9.0): `git fetch` and compare with origin/main before committing a version or tagging.
 - glance-core, DXVKit-Plus and glenc-public are PUBLIC; the old history is only in the private bundles (~/claude-handoffs/backups/<repo>/<repo>_pre-scrub_2026-11-21.bundle). Never push a bundle.
 - Gates on the home machine: set GLANCE_TESTFILES to the test media folder, GLANCE_REQUIRE_GPU=1; `tools/path-guard.sh check` is a gate.

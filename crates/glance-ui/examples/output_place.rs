@@ -3,6 +3,8 @@
 //! and the output's frame size, holds it for `seconds` (default 4) and quits. Measure the window from outside while it
 //! is held: `docs/data/output-window-on-projector/measure.swift <pid>` (CGWindowListCopyWindowInfo kCGWindowBounds of
 //! the process's windows, CGDisplayBounds and the scale of every display).
+//! From its first appearance, every 20 ms (v0.9.12): start `docs/data/output-window-on-projector-addendum/snapshots.swift`
+//! (`output_place 7`) first.
 
 use glance_ui::{App, Host, OutputFrame};
 use std::time::{Duration, Instant};
