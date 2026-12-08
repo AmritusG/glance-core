@@ -1,6 +1,6 @@
 # glance-core CHECKPOINT
 
-Wave: output-window-on-projector (v0.9.10) — in progress 2026-12-08. Brief: ~/claude-handoffs/glance-core_2026-12-08_output-window-on-projector_brief.md (from ControlEhr). Machine: the home machine. Previous wave: library-codec-writes (v0.9.9, below).
+Wave: output-window-on-projector (v0.9.10) — CLOSED 2026-12-08. Brief: ~/claude-handoffs/glance-core_2026-12-08_output-window-on-projector_brief.md (from ControlEhr). Machine: the home machine. Previous wave: library-codec-writes (v0.9.9, below).
 
 ## DONE
 - CAUSE confirmed in winit 0.30.13's source: a monitor's position is CGDisplayBounds x its own scale, while a window's pixel request is turned into points with the main screen's scale.
@@ -8,8 +8,13 @@ Wave: output-window-on-projector (v0.9.10) — in progress 2026-12-08. Brief: ~/
 - PROOF: output::tests (a 1x display beside a 2x main and the reverse, right / left / above, equal scales). Live on the PT-RZ570 (1x) beside the 2x main panel, docs/data/output-window-on-projector/live.txt: before (864, 33) 960 x 600 pt; after (1728, 0) 1920 x 1200 pt == CGDisplayBounds, frame 1920 x 1200 px (scale 1).
 - GATES: docs/data/output-window-on-projector/gates.txt 5 / 6, tests 482 / 1 (the known files_swift_parity). HANDOFF: docs/handoffs/output-window-on-projector.md.
 
+- VERIFIER (cc-kit:verifier): 14 confirmed, 6 unproven (the live run and full gates, which it was not allowed to re-run; push / tag not done then), 1 wrong (the handoff said the ControlEhr note had gone before it was sent: reworded). The window's scale is derived from frame px / bounds pt (inner_size = points x scale_factor()); scale_factor() itself was not printed.
+- PUSHED 0c014cf through tools/push-main.sh; CI on main green (lint, macos, windows; run 48004474873), path-guard green (run 48004474902). Tag v0.9.10 (annotated) on 0c014cf, pushed.
+- CONTROLEHR NOTE: ~/claude-handoffs/ControlEhr_2026-12-08_note-from-glance-core_output-window-in-place.md (its controlehr_out::place / controlehr_native::windows placement can go when it bumps).
+- SWEPT: freed_mb=4,244.5 trash_mb=0.0 (target/).
+
 ## NEXT
-- Push the v0.9.10 commit through tools/push-main.sh, wait for CI to go green, tag v0.9.10 and push the tag; send ControlEhr a note with the tag; sweep; write the mailbox result.
+- Nothing queued for this wave. ControlEhr drops its own window placement (and its Syphon flip, v0.9.8) when it bumps from v0.9.5. Carried over: clipS_ProRes 4444.mov missing from the test media folder (Amrit's call).
 
 ---
 Wave: library-codec-writes (v0.9.9) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/macrate-rs_2026-12-07_codec-column-and-rating-keys_brief.md (run from the macrate-rs session). Machine: the home machine. Previous waves: syphon-row-order (v0.9.8, below), library-codec (v0.9.7, git history).
