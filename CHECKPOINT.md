@@ -5,7 +5,8 @@ Wave: library-container-video (v0.9.13) — CLOSED 2026-12-08. Brief: ~/claude-h
 ## DONE
 - CHANGE: DXVKit Plus v0.17.0 (container_video; DNx and 74 more FourCC names). header::extract_info reads the length, rate and size of MKV / WebM / AVI / MXF headers (VideoCodec::Named) and names AVdn / AVdh by the VC-3 compression ID. schema::CODEC_READER = 2; store::HeaderRead + header_reads_under (replaces codec_clip_ids_under); indexer::backfill_item: a content today's readers read is settled, never read again (no length included); an older row is read once where 0.18.2 adds to it; an unreadable file is not settled. No migration. Version 0.9.13.
 - PROOF: tests/container_numbers.rs (5), codec_labels (+5 DNx / CineForm cases), codec_store rewritten; negative controls 2 / 1 / 2 failed. Real muxers: docs/data/library-container-video/real-muxers.txt 46 / 46 agree with ffprobe. GATES: docs/data/library-container-video/gates.txt 6 / 6, tests 490 / 0 (GPU required), 489 / 1 with GLANCE_TESTFILES set (the known files_swift_parity miss). HANDOFF: docs/handoffs/library-container-video.md.
-- PUSH and TAG: see the commit that follows this one (tools/push-main.sh; tag v0.9.13). MaCrate 0.18.2 pins it.
+- PUSHED 6c828c9 through tools/push-main.sh; tag v0.9.13 (annotated) on 6c828c9, pushed. MaCrate 0.18.2 pins it (shipped, CrateRelease v0.18.2).
+- CI on 6c828c9: lint and macos green, path-guard green; windows FAILED (run 48126615288): `cargo check --all-targets --target x86_64-pc-windows-msvc` could not compile tests/container_numbers.rs (`std::os::unix` file permissions in a_file_that_cannot_be_opened_is_not_settled). Test-only: the library and every consumer build are unaffected; MaCrate 0.18.2 is macOS-only and links no test code. Fixed in the commit after 6c828c9 (the test is #[cfg(unix)]); no new tag (the next one carries it).
 
 ## NEXT
 - Nothing queued for this wave.

@@ -179,6 +179,8 @@ fn a_library_0_18_1_left_is_completed_once_then_settles() {
     assert_eq!(diag(&events, "codec backfill").len(), 1);
 }
 
+// File permissions are the way to make a file unopenable here: Unix only (CI checks the Windows build).
+#[cfg(unix)]
 #[test]
 fn a_file_that_cannot_be_opened_is_not_settled() {
     use std::os::unix::fs::PermissionsExt;
