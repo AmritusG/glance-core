@@ -1,0 +1,24 @@
+# glance-core v0.9.13 gates, the home machine, 2026-12-08 (GLANCE_REQUIRE_GPU=1)
+# cargo fmt --all --check; cargo clippy --workspace --all-targets --release -- -D warnings; cargo test --workspace --release --no-fail-fast; cargo deny check; cargo build --release; tools/path-guard.sh check
+FMT_OK
+CLIPPY_OK
+DENY_OK
+BUILD_OK
+GUARD_OK
+tests without GLANCE_TESTFILES: passed 490 failed 0
+tests with GLANCE_TESTFILES set: passed 489 failed 1
+failed: files_swift_parity test_media_reads_as_swift_reads_it (182 of Swift's 183 files: clipS_ProRes 4444.mov missing from the test media folder, as v0.9.3-v0.9.12)
+  test every_fixture_format_has_its_label ... ok
+  test the_label_is_the_previews ... ok
+  test the_table_appears_only_when_a_codec_is_written ... ok
+  test the_indexer_writes_new_clips_codecs_and_backfills_older_rows_once ... ok
+  test blank_codecs_from_older_readers_are_read_once_more ... ok
+  test header_read_rules ... ok
+  test the_header_states_length_rate_and_size_of_other_containers ... ok
+  test a_file_that_cannot_be_opened_is_not_settled ... ok
+  test indexed_clips_keep_their_numbers_and_are_read_once ... ok
+  test a_library_0_18_1_left_is_completed_once_then_settles ... ok
+negative controls (each change undone afterwards, the files compared byte for byte):
+  settled rows read again (backfill_item ignores HeaderRead::settled): container_numbers 2 failed
+  unreadable files recorded as read (no File::open gate): container_numbers 1 failed
+  raw FourCC labels not outdated (label_outdated = empty only): container_numbers 2 failed

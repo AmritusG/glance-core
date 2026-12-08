@@ -1,5 +1,16 @@
 # glance-core CHECKPOINT
 
+Wave: library-container-video (v0.9.13) — CLOSED 2026-12-08. Brief: ~/claude-handoffs/macrate-rs_2026-12-08_length-size-other-containers_brief.md (run from the macrate-rs session). Machine: the home machine. Built on v0.9.12 (cb2ad0c). Previous wave: output-window-on-projector-addendum (v0.9.12, below).
+
+## DONE
+- CHANGE: DXVKit Plus v0.17.0 (container_video; DNx and 74 more FourCC names). header::extract_info reads the length, rate and size of MKV / WebM / AVI / MXF headers (VideoCodec::Named) and names AVdn / AVdh by the VC-3 compression ID. schema::CODEC_READER = 2; store::HeaderRead + header_reads_under (replaces codec_clip_ids_under); indexer::backfill_item: a content today's readers read is settled, never read again (no length included); an older row is read once where 0.18.2 adds to it; an unreadable file is not settled. No migration. Version 0.9.13.
+- PROOF: tests/container_numbers.rs (5), codec_labels (+5 DNx / CineForm cases), codec_store rewritten; negative controls 2 / 1 / 2 failed. Real muxers: docs/data/library-container-video/real-muxers.txt 46 / 46 agree with ffprobe. GATES: docs/data/library-container-video/gates.txt 6 / 6, tests 490 / 0 (GPU required), 489 / 1 with GLANCE_TESTFILES set (the known files_swift_parity miss). HANDOFF: docs/handoffs/library-container-video.md.
+- PUSH and TAG: see the commit that follows this one (tools/push-main.sh; tag v0.9.13). MaCrate 0.18.2 pins it.
+
+## NEXT
+- Nothing queued for this wave.
+
+---
 Wave: output-window-on-projector-addendum (v0.9.12) — CLOSED 2026-12-08. Brief: ~/claude-handoffs/glance-core_2026-12-08_output-window-on-projector-addendum_brief.md (from ControlEhr). Machine: the home machine. Built on v0.9.11 (main; v0.9.10 is under it). Previous wave: library-container-codecs (v0.9.11, below).
 
 ## DONE
@@ -74,7 +85,6 @@ Wave: syphon-row-order (v0.9.8) — CLOSED 2026-12-07. Brief: ~/claude-handoffs/
 - Nothing queued for this wave. ControlEhr drops its own flip when it moves to v0.9.8 (its note). Carried over: clipS_ProRes 4444.mov still missing from the test media folder (Amrit's call). Next core work: the Windows milestone (ROADMAP §7).
 
 ## STATE
-- SWEEP (cc-kit SessionEnd dry run, 2026-12-08 18:30): 2,160.0 MB regenerable + 0.0 MB uncited evidence left in this repo's paths; last `sweep --apply`: 2026-12-08 07:48. Run `sweep` to list, `sweep --apply` at CLOSE.
 - Other sessions push to glance-core main from their own clones (GlancEhr's did, v0.9.0): `git fetch` and compare with origin/main before committing a version or tagging.
 - glance-core, DXVKit-Plus and glenc-public are PUBLIC; the old history is only in the private bundles (~/claude-handoffs/backups/<repo>/<repo>_pre-scrub_2026-11-21.bundle). Never push a bundle.
 - Gates on the home machine: set GLANCE_TESTFILES to the test media folder, GLANCE_REQUIRE_GPU=1; `tools/path-guard.sh check` is a gate.

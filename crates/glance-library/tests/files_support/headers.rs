@@ -331,12 +331,19 @@ pub fn codec_cases() -> Vec<(String, Vec<u8>, &'static str)> {
         (b"mp4v", "MPEG-4"),
         (b"jpeg", "Motion JPEG"),
         (b"rle ", "QuickTime Animation"),
-        (b"png ", "png"),
+        (b"png ", "PNG"),
+        (b"CFHD", "CineForm"),
         (b"xyzw", "xyzw"),
     ] {
         let packet = if cc.starts_with(b"Hap") { hap_packet() } else { vec![0u8; 16] };
         add(&format!("{}.mov", String::from_utf8_lossy(cc).trim()), video(cc, 640, 360, 4, &packet), label);
     }
+    // MaCrate 0.18.2: a DNx track by its first frame's compression ID (writers file DNxHR under AVdn too), else by
+    // its FourCC (DXVKit Plus 0.17.0).
+    add("dnxhr-as-avdn.mov", video(b"AVdn", 1920, 1080, 4, &vc3_frame(0x03, 1272)), "DNxHR");
+    add("dnxhd-as-avdh.mov", video(b"AVdh", 1920, 1080, 4, &vc3_frame(0x01, 1237)), "DNxHD");
+    add("dnxhd.mov", video(b"AVdn", 1920, 1080, 4, &vc3_frame(0x01, 1237)), "DNxHD");
+    add("dnx-no-id.mov", video(b"AVdn", 1920, 1080, 4, &[0u8; 16]), "DNxHD");
     out.push(("audio-then-hap.mov".into(), Movie::of(vec![audio(20), video(b"HapY", 640, 360, 4, &hap_packet())]).bytes(), "HAP Q"));
     out.push(("audio-only.mov".into(), Movie::of(vec![audio(20)]).bytes(), ""));
     out.push(("riff.avi".into(), [&b"RIFF"[..], &1000u32.to_le_bytes(), b"AVI LIST", &[0u8; 100]].concat(), ""));
@@ -440,6 +447,96 @@ pub fn mxf(coding: &[u8; 16]) -> Vec<u8> {
     pack[32..40].copy_from_slice(&(metadata.len() as u64).to_be_bytes());
     let partition = klv([0x06, 0x0E, 0x2B, 0x34, 0x02, 0x05, 0x01, 0x01, 0x0D, 0x01, 0x02, 0x01, 0x01, 0x02, 0x04, 0x00], &pack);
     [partition, metadata].concat()
+}
+
+/// The start of a VC-3 frame: the header prefix, the compression ID at 0x28 (SMPTE registry IDs).
+pub fn vc3_frame(prefix5: u8, cid: u32) -> Vec<u8> {
+    let mut f = vec![0x00, 0x00, 0x02, 0x80, prefix5];
+    f.resize(0x28, 0);
+    f.extend(cid.to_be_bytes());
+    f.resize(0x80, 0);
+    f
+}
+
+// MARK: - Length, rate and size of Matroska, AVI and MXF headers (MaCrate 0.18.2)
+
+/// A Matroska file whose Segment states `duration_ms` (TimestampScale 1 ms; `None`: no Duration) and whose video
+/// track states `default_duration_ns` (`None`: none) and `width` × `height`.
+pub fn mkv_timed(doctype: &str, codec_id: &str, duration_ms: Option<f64>, default_duration_ns: Option<u64>, width: u64, height: u64) -> Vec<u8> {
+    let header = ebml(0x1A45_DFA3, &ebml(0x4282, doctype.as_bytes()));
+    let mut info = ebml(0x2A_D7B1, &1_000_000u64.to_be_bytes());
+    if let Some(d) = duration_ms {
+        info.extend(ebml(0x4489, &d.to_be_bytes()));
+    }
+    let mut video = [ebml(0x83, &[1]), ebml(0x86, codec_id.as_bytes())].concat();
+    if let Some(ns) = default_duration_ns {
+        video.extend(ebml(0x23_E383, &ns.to_be_bytes()));
+    }
+    video.extend(ebml(0xE0, &[ebml(0xB0, &width.to_be_bytes()), ebml(0xBA, &height.to_be_bytes())].concat()));
+    let tracks = ebml(0x1654_AE6B, &ebml(0xAE, &video));
+    let cluster = ebml(0x1F43_B675, &ebml(0xE7, &[0]));
+    [header, ebml(0x1853_8067, &[ebml(0x1549_A966, &info), tracks, cluster].concat())].concat()
+}
+
+/// An AVI file whose video stream states `dwScale`, `dwRate`, `dwLength` and a `width` × `height` format; `movi`
+/// holds `length` empty frame chunks.
+pub fn avi_timed(fourcc: &[u8; 4], scale: u32, rate: u32, length: u32, width: i32, height: i32) -> Vec<u8> {
+    let strh = [&b"vids"[..], fourcc, &[0u8; 12], &scale.to_le_bytes(), &rate.to_le_bytes(), &0u32.to_le_bytes(), &length.to_le_bytes(), &[0u8; 20]].concat();
+    let strf = [&40u32.to_le_bytes()[..], &width.to_le_bytes(), &height.to_le_bytes(), &[0u8; 4], fourcc, &[0u8; 20]].concat();
+    let strl = riff(b"LIST", &[&b"strl"[..], &riff(b"strh", &strh), &riff(b"strf", &strf)].concat());
+    let hdrl = riff(b"LIST", &[&b"hdrl"[..], &riff(b"avih", &[0u8; 56]), &strl].concat());
+    let frames: Vec<u8> = (0..length).flat_map(|_| riff(b"00dc", &[])).collect();
+    riff(b"RIFF", &[&b"AVI "[..], &hdrl, &riff(b"LIST", &[&b"movi"[..], &frames].concat())].concat())
+}
+
+/// An MXF file: a CDCI descriptor (`coding`, sample rate `rate`, displayed `width` × `height`) and a material package
+/// whose picture track lasts `length` edit units at `rate`.
+pub fn mxf_timed(coding: &[u8; 16], rate: (i32, i32), length: i64, width: u32, height: u32) -> Vec<u8> {
+    let local = |tag: u16, v: &[u8]| [&tag.to_be_bytes()[..], &(v.len() as u16).to_be_bytes(), v].concat();
+    let key = |kind: u8| [0x06, 0x0E, 0x2B, 0x34, 0x02, 0x53, 0x01, 0x01, 0x0D, 0x01, 0x01, 0x01, 0x01, 0x01, kind, 0x00];
+    let rational = [rate.0.to_be_bytes(), rate.1.to_be_bytes()].concat();
+    let cdci = [
+        local(0x3C0A, &[0x28; 16]),
+        local(0x3001, &rational),
+        local(0x3209, &width.to_be_bytes()),
+        local(0x3208, &height.to_be_bytes()),
+        local(0x3201, coding),
+    ]
+    .concat();
+    let picture = [0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x01, 0x01, 0x03, 0x02, 0x02, 0x01, 0x00, 0x00, 0x00];
+    let sequence = [local(0x3C0A, &[0xC0; 16]), local(0x0201, &picture), local(0x0202, &length.to_be_bytes())].concat();
+    let track = [local(0x3C0A, &[0xB0; 16]), local(0x4B01, &rational), local(0x4803, &[0xC0; 16])].concat();
+    let package = [local(0x3C0A, &[0xA0; 16]), local(0x4403, &[&1u32.to_be_bytes()[..], &16u32.to_be_bytes(), &[0xB0; 16]].concat())].concat();
+    let primer = klv([0x06, 0x0E, 0x2B, 0x34, 0x02, 0x05, 0x01, 0x01, 0x0D, 0x01, 0x02, 0x01, 0x01, 0x05, 0x01, 0x00], &[0, 0, 0, 0, 0, 0, 0, 18]);
+    let metadata = [primer, klv(key(0x28), &cdci), klv(key(0x0F), &sequence), klv(key(0x3B), &track), klv(key(0x36), &package)].concat();
+    let mut pack = vec![0u8; 88];
+    pack[1] = 1;
+    pack[3] = 3;
+    pack[32..40].copy_from_slice(&(metadata.len() as u64).to_be_bytes());
+    let partition = klv([0x06, 0x0E, 0x2B, 0x34, 0x02, 0x05, 0x01, 0x01, 0x0D, 0x01, 0x02, 0x01, 0x01, 0x02, 0x04, 0x00], &pack);
+    [partition, metadata].concat()
+}
+
+/// (file name, bytes, codec label, duration, rate, size) for files whose headers state their length, rate and size,
+/// and files that state less (MaCrate 0.18.2).
+#[allow(clippy::type_complexity)]
+pub fn timed_cases() -> Vec<(String, Vec<u8>, &'static str, Option<f64>, Option<f64>, Option<(u32, u32)>)> {
+    let dnxhr = [0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D, 0x04, 0x01, 0x02, 0x02, 0x71, 0x26, 0x00, 0x00];
+    vec![
+        (
+            "h264-2997.mkv".into(),
+            mkv_timed("matroska", "V_MPEG4/ISO/AVC", Some(2502.0), Some(33_366_667), 1920, 1080),
+            "H.264",
+            Some(2.502),
+            Some(1e9 / 33_366_667.0),
+            Some((1920, 1080)),
+        ),
+        ("vp9-25.webm".into(), mkv_timed("webm", "V_VP9", Some(1708.0), Some(40_000_000), 1000, 562), "VP9", Some(1.708), Some(25.0), Some((1000, 562))),
+        ("live.webm".into(), mkv_timed("webm", "V_VP8", None, None, 640, 360), "VP8", None, None, Some((640, 360))),
+        ("mjpeg-60.avi".into(), avi_timed(b"MJPG", 1, 60, 120, 800, -600), "Motion JPEG", Some(2.0), Some(60.0), Some((800, 600))),
+        ("h264-2997.avi".into(), avi_timed(b"H264", 1001, 30000, 45, 1920, 1080), "H.264", Some(1.5015), Some(30000.0 / 1001.0), Some((1920, 1080))),
+        ("dnxhr-50.mxf".into(), mxf_timed(&dnxhr, (50, 1), 75, 1920, 1080), "DNxHR", Some(1.5), Some(50.0), Some((1920, 1080))),
+    ]
 }
 
 /// Write every case into `dir` (created).

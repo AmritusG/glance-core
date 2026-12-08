@@ -50,7 +50,7 @@ fn the_table_appears_only_when_a_codec_is_written() {
     let cells = s.cell_metadata_by_path(&["/lib/a.mov".to_string()]).unwrap();
     assert_eq!(cells["/lib/a.mov"].codec, None);
     s.query_paths("", &ClipFilter::default(), ClipSort::FilenameAZ).unwrap();
-    assert!(s.codec_clip_ids_under("/lib").unwrap().is_empty());
+    assert!(s.header_reads_under("/lib").unwrap().is_empty());
     assert!(!has_table(&s));
     s.set_codec("a:1", "HAP Q").unwrap();
     assert!(has_table(&s));
@@ -247,24 +247,30 @@ fn blank_codecs_from_older_readers_are_read_once_more() {
     let named_containers = want.iter().filter(|(n, l)| !n.ends_with(".mov") && l.is_some()).count();
     assert!(named_containers >= 15, "{named_containers}");
 
-    // 0.18.1 opens it: one pass reads every empty row once more, names the containers, adds `reader`.
+    // 0.18.2 opens it: one pass reads every empty row once more and names the containers, adds `reader`, and records
+    // each row it read as today's (settled). A 0.18.0 label on a row that lacks nothing is kept, not read again.
     let (ix, s, events) = file_indexer(&db);
     pass(&ix);
     assert_eq!(labels(&s, &dir), want);
     let lines = diag(&events, "codec backfill");
     assert_eq!(lines.len(), 1, "{lines:?}");
-    // (`of n` counts every backfill item: a row without a duration is retried on every pass, as in Swift.)
-    assert!(lines[0].contains(&format!("codec={named_containers} none={} of ", blank_before as usize - named_containers)), "{}", lines[0]);
     let rows = codec_rows(&s);
-    assert!(rows.iter().all(|(_, c, r)| !c.is_empty() || *r == 1), "every empty row is today's: {rows:?}");
-    assert!(rows.iter().any(|(_, c, r)| !c.is_empty() && *r == 0), "a 0.18.0 label is kept, not read again");
+    assert!(rows.iter().all(|(_, c, r)| !c.is_empty() || *r == glance_library::schema::CODEC_READER), "every empty row is today's: {rows:?}");
+    let kept: Vec<&(String, String, i64)> = rows.iter().filter(|(_, _, r)| *r == 0).collect();
+    assert!(!kept.is_empty(), "a 0.18.0 label is kept, not read again");
+    let complete = |id: &str| {
+        let row = s.lock().unwrap().fetch_all().unwrap().into_iter().find(|r| r.clip_id == id).unwrap();
+        row.duration_sec.is_some() && row.frame_rate.is_some_and(|f| f > 0.0) && row.video_width.is_some_and(|w| w > 0)
+    };
+    assert!(kept.iter().all(|(id, c, _)| !c.is_empty() && complete(id)), "{kept:?}");
+    assert!(blank_before > 0);
 
-    // Read once: the next pass reads no header.
+    // Read once: the next pass reads no header (a file without a length included).
     pass(&ix);
     assert_eq!(diag(&events, "codec backfill").len(), 1);
 
-    // 0.18.0 writes into the 0.18.1 table (a downgrade, then back): its statement leaves `reader` at 0, so its empty
-    // row for the WebM is read again by 0.18.1, once.
+    // 0.18.0 writes into the newer table (a downgrade, then back): its statement leaves `reader` at 0, so its empty
+    // row for the WebM is read again, once.
     let webm = s.lock().unwrap().fetch_all().unwrap().into_iter().find(|r| r.current_path.ends_with("/vp9.webm")).unwrap().clip_id;
     s.lock()
         .unwrap()

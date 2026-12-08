@@ -224,10 +224,12 @@ pub const CLIP_CODEC_DDL: &str = "CREATE TABLE IF NOT EXISTS clip_codec (
 /// The `reader` column for a `clip_codec` 0.18.0 created (added on the first codec write, like the table itself).
 pub const CLIP_CODEC_READER_DDL: &str = "ALTER TABLE clip_codec ADD COLUMN reader INTEGER NOT NULL DEFAULT 0";
 
-/// The header readers' generation, written with every codec: 0 = MaCrate 0.18.0 (QuickTime / MP4 only), 1 = 0.18.1
-/// (also Matroska / WebM, AVI and MXF). An empty label from an older generation is read again
-/// ([`crate::MetadataStore::codec_clip_ids_under`]); a new reader bumps it.
-pub const CODEC_READER: i64 = 1;
+/// The header readers' generation, written with every codec: 0 = MaCrate 0.18.0 (QuickTime / MP4 codecs only), 1 =
+/// 0.18.1 (also the Matroska / WebM, AVI and MXF codec), 2 = 0.18.2 (their length, rate and size too; DNx and the other
+/// QuickTime FourCCs named). A row of today's generation means the content's header was read: it is not read again
+/// ([`crate::store::HeaderRead::settled`]). A row of an older one is read once more where today's readers would add
+/// to it ([`crate::store::HeaderRead::label_outdated`], a rate or size of 0); a new reader bumps it.
+pub const CODEC_READER: i64 = 2;
 
 /// What running the migrations did.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

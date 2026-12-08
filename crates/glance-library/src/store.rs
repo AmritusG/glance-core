@@ -119,6 +119,41 @@ pub struct ClipCellMetadata {
     pub codec: Option<String>,
 }
 
+/// A content id's recorded header read (`clip_codec`, MaCrate 0.18): the codec label (`""`: read, none) and the reader
+/// generation that read it ([`schema::CODEC_READER`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HeaderRead {
+    pub codec: String,
+    pub reader: i64,
+}
+
+impl HeaderRead {
+    /// Today's readers read this content's header (MaCrate 0.18.2): it is never read again, whatever it lacked. A file
+    /// that states no length keeps none instead of being re-read on every pass (Swift's NULL duration retries).
+    pub fn settled(&self) -> bool {
+        self.reader >= schema::CODEC_READER
+    }
+
+    /// An older reader's label that today's would write differently: empty (0.18.0 named no Matroska / WebM, AVI or
+    /// MXF codec), or a FourCC shown as stored that today's name table names (`AVdn` → DNxHD, `png` → PNG, …).
+    pub fn label_outdated(&self) -> bool {
+        if self.settled() {
+            return false;
+        }
+        let bytes = self.codec.as_bytes();
+        if bytes.is_empty() {
+            return true;
+        }
+        // `codec_label` trimmed the FourCC's trailing spaces.
+        let mut fourcc = [b' '; 4];
+        match fourcc.get_mut(..bytes.len()) {
+            Some(head) => head.copy_from_slice(bytes),
+            None => return false,
+        }
+        glance_media::names::codec_name(&fourcc).is_some()
+    }
+}
+
 /// One clip id with at least one row without a brief, and the row to brief it from (`UnbriefedEntry`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UnbriefedEntry {
@@ -764,24 +799,27 @@ impl MetadataStore {
         Ok(())
     }
 
-    /// The content ids of the rows under `prefix/` whose codec is recorded (the indexer reads the others' headers).
-    /// A label counts; an empty one ("read, none") only when today's readers wrote it
-    /// ([`schema::CODEC_READER`]): a clip read empty by an older reader (0.18.0 named no Matroska / WebM, AVI or MXF
-    /// codec, and its writes leave `reader` at 0) is read once more.
-    pub fn codec_clip_ids_under(&self, prefix: &str) -> Result<HashSet<String>> {
+    /// The header read recorded for each content id under `prefix/` (MaCrate 0.18.2; [`HeaderRead`]): its codec label
+    /// and the reader generation that wrote it (0 for a 0.18.0 table, which has no `reader` column). Content ids
+    /// without a `clip_codec` row are absent.
+    pub fn header_reads_under(&self, prefix: &str) -> Result<HashMap<String, HeaderRead>> {
+        let mut out = HashMap::new();
         if !self.codec_table.get() {
-            return Ok(HashSet::new());
+            return Ok(out);
         }
-        // Looked up each time: another connection (0.18.1's indexer beside this one) may have added the column.
-        let recorded = if has_codec_reader_column(&self.conn)? { "(k.codec != '' OR k.reader >= ?)" } else { "(k.codec != '' OR ? IS NULL)" };
+        // Looked up each time: another connection (an indexer beside this one) may have added the column.
+        let reader = if has_codec_reader_column(&self.conn)? { "k.reader" } else { "0" };
         let (lo, hi) = prefix_range(prefix);
-        Ok(strings(
-            &self.conn,
-            &format!("SELECT DISTINCT k.clip_id FROM clip_codec k JOIN clips c ON c.clip_id = k.clip_id\nWHERE c.current_path >= ? AND c.current_path < ? AND {recorded}"),
-            &[&lo, &hi, &schema::CODEC_READER],
-        )?
-        .into_iter()
-        .collect())
+        let sql = format!(
+            "SELECT DISTINCT k.clip_id, k.codec, {reader} FROM clip_codec k JOIN clips c ON c.clip_id = k.clip_id\nWHERE c.current_path >= ? AND c.current_path < ?"
+        );
+        let mut stmt = self.conn.prepare(&sql)?;
+        let rows = stmt.query_map(params![lo, hi], |r| Ok((r.get::<_, String>(0)?, HeaderRead { codec: r.get(1)?, reader: r.get(2)? })))?;
+        for row in rows {
+            let (id, read) = row?;
+            out.insert(id, read);
+        }
+        Ok(out)
     }
 
     /// The recorded codec label of each content id that has one (empty labels left out).

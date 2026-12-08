@@ -11,14 +11,18 @@
 //!   plus its `stts` delta, frames ÷ that, the sample-entry size. Read from DXVKit Plus's demux of the first video
 //!   track.
 //! - Everything else — [`container_info`], a port of MaCrate's own `ContainerDurationReader` (`moov > mvhd`, the
-//!   first `vide` track's `mdhd` / `stts` / `stsd` / `tkhd`). Matroska, AVI, WebM and MXF have no `moov`: no
-//!   duration, rate or size.
+//!   first `vide` track's `mdhd` / `stts` / `stsd` / `tkhd`).
+//! - A file without a QuickTime video track (Matroska / WebM, AVI, MXF) — DXVKit Plus's `container_video` (MaCrate
+//!   0.18.2): the length, rate and size their headers state (Matroska the Segment's `Duration`, the track's
+//!   `DefaultDuration` and pixel size; AVI the video stream's `dwLength` / `dwRate` / `dwScale` and `BITMAPINFOHEADER`;
+//!   MXF the picture track's length, the descriptor's sample rate and displayed size). What a header does not state
+//!   stays `None`.
 //!
 //! The same read names the codec ([`VideoCodec`]: the sample-entry FourCC, and for DXV the variant the first packet
-//! states), at no extra cost — the label MaCrate 0.18 shows on every clip and sorts by. A file without a QuickTime
-//! video track is asked of DXVKit Plus's `container_codec` (MaCrate 0.18.1): Matroska / WebM, AVI and MXF name their
-//! codec in their headers (the first video track's codec ID, the first video stream's `biCompression`, the first
-//! picture descriptor's coding label). An identifier it has no name for gives no codec: nothing is guessed.
+//! states), at no extra cost — the label MaCrate 0.18 shows on every clip and sorts by. Matroska / WebM, AVI and MXF
+//! name their codec in their headers (MaCrate 0.18.1: the first video track's codec ID, the first video stream's
+//! `biCompression`, the first picture descriptor's coding label); a DNx track in a MOV (`AVdn`, `AVdh`) is DNxHD or
+//! DNxHR by its first frame's compression ID (0.18.2). An identifier with no name gives no codec: nothing is guessed.
 //!
 //! No decoder is copied here: DXV and HAP tables come from DXVKit Plus (through glance-media); only MaCrate's
 //! arithmetic over them is ported. What a failure leaves: [`HeaderInfo`] with `None`s; the index stores the
@@ -50,8 +54,9 @@ pub enum VideoCodec {
     /// A QuickTime / MP4 file: the first video track's sample-entry FourCC and, for DXV, the variant its first packet
     /// states.
     SampleEntry { fourcc: [u8; 4], dxv: Option<DxvVariant> },
-    /// A Matroska / WebM, AVI or MXF file: the name DXVKit Plus's `container_codec` gives its first video codec.
-    Container(&'static str),
+    /// A codec named from more than the sample-entry FourCC: the name DXVKit Plus's `container_codec` gives a Matroska
+    /// / WebM, AVI or MXF file's first video codec, or a DNx track's name by its first frame's compression ID.
+    Named(&'static str),
 }
 
 impl VideoCodec {
@@ -62,7 +67,7 @@ impl VideoCodec {
         match *self {
             VideoCodec::SampleEntry { dxv: Some(v), .. } => dxv_label(v).to_string(),
             VideoCodec::SampleEntry { fourcc, dxv: None } => glance_media::names::codec_label(&fourcc),
-            VideoCodec::Container(name) => name.to_string(),
+            VideoCodec::Named(name) => name.to_string(),
         }
     }
 }
@@ -111,16 +116,15 @@ pub fn is_hap_fourcc(fourcc: &[u8; 4]) -> bool {
     matches!(fourcc, b"Hap1" | b"Hap5" | b"HapY" | b"HapM" | b"HapA")
 }
 
-/// `DurationExtractor.extractInfo`: duration, rate and size from one header read, routed by codec; and the codec
-/// (for a Matroska / WebM, AVI or MXF file the codec alone).
+/// `DurationExtractor.extractInfo`: duration, rate and size from one header read, routed by codec; and the codec.
 pub fn extract_info(path: &Path) -> HeaderInfo {
     let Some(cc) = glance_media::first_video_fourcc(path) else {
-        return match glance_media::container_codec::container_video_codec(path) {
-            Some(found) => HeaderInfo { codec: found.name().map(VideoCodec::Container), ..HeaderInfo::NONE },
+        return match glance_media::container_codec::container_video(path) {
+            Some(found) => HeaderInfo { duration: found.duration, fps: found.frame_rate, size: found.size, codec: found.codec_name().map(VideoCodec::Named) },
             None => container_info(path),
         };
     };
-    let fourcc_only = Some(VideoCodec::SampleEntry { fourcc: cc, dxv: None });
+    let fourcc_only = Some(dnx_name(path, &cc).map_or(VideoCodec::SampleEntry { fourcc: cc, dxv: None }, VideoCodec::Named));
     if is_dxv_fourcc(&cc) {
         let (info, variant) = dxv_info(path);
         let info = info.unwrap_or(HeaderInfo::NONE);
@@ -128,6 +132,19 @@ pub fn extract_info(path: &Path) -> HeaderInfo {
     }
     let info = if is_hap_fourcc(&cc) { hap_info(path).unwrap_or(HeaderInfo::NONE) } else { container_info(path) };
     HeaderInfo { codec: fourcc_only, ..info }
+}
+
+/// A DNx track (`AVdn`, `AVdh`): DNxHD or DNxHR by the compression ID its first frame states (DXVKit Plus's
+/// `vc3_name`; writers file DNxHR under `AVdn` too). `None`: not a DNx FourCC, or no ID read (the FourCC names it).
+fn dnx_name(path: &Path, fourcc: &[u8; 4]) -> Option<&'static str> {
+    if !matches!(fourcc, b"AVdn" | b"AVdh") {
+        return None;
+    }
+    let movie = Movie::open_all(path).ok()?;
+    let track = movie.tracks.iter().find(|t| &t.fourcc == fourcc)?;
+    let mut head = [0u8; glance_media::names::VC3_HEADER_BYTES];
+    movie.read_sample_head(track, 0, &mut head).ok()?;
+    glance_media::names::vc3_name(&head)
 }
 
 fn positive(v: f64) -> Option<f64> {

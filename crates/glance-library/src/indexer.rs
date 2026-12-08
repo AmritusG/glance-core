@@ -17,7 +17,7 @@ use crate::header::{HeaderInfo, extract_info};
 use crate::roots::{is_dangerous_root, is_effectively_excluded, last_path_component, standardized_path};
 use crate::sidecar::{ClipMetadata, clip_path_from_sidecar, scan_sidecars, scan_sidecars_direct};
 use crate::stash::read_stash_file;
-use crate::store::{ClipRow, MetadataStore, now_seconds};
+use crate::store::{ClipRow, HeaderRead, MetadataStore, now_seconds};
 use crate::unicode::file_system_representation;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -418,9 +418,10 @@ impl Indexer {
             rows_by_clip_id.entry(r.clip_id.as_str()).or_default().push(r);
         }
 
-        // The content ids under the folder whose codec is recorded (MaCrate 0.18): the others' headers are read in
-        // the backfill (once per content; a library indexed before 0.18 reads every header once).
-        let coded = self.db(|db| db.codec_clip_ids_under(&folder_str)).unwrap_or_default();
+        // The header reads recorded under the folder (MaCrate 0.18): a content read by today's readers is settled and
+        // never read again; the others are read in the backfill where something is missing or outdated (once per
+        // content: a library indexed before 0.18 reads every header once, one 0.18.1 left reads what 0.18.2 adds).
+        let reads = self.db(|db| db.header_reads_under(&folder_str)).unwrap_or_default();
 
         // 4. Cache hits and misses.
         let mut misses: Vec<&ClipFile> = Vec::new();
@@ -435,16 +436,8 @@ impl Indexer {
                     self.diag(format!("4.4.b auto-cleared false orphan: {} clip_id={}", clip.display_name, row.clip_id));
                     let _ = self.db(|db| db.set_orphan_at(&row.current_path, false));
                 }
-                let needs_codec = !coded.contains(&row.clip_id);
-                if row.duration_sec.is_none() || row.frame_rate.is_none() || row.video_width.is_none() || needs_codec {
-                    backfill.push(BackfillItem {
-                        clip_id: row.clip_id.clone(),
-                        path: clip.path.clone(),
-                        needs_duration: row.duration_sec.is_none(),
-                        needs_frame_rate: row.frame_rate.is_none(),
-                        needs_video_size: row.video_width.is_none(),
-                        needs_codec,
-                    });
+                if let Some(item) = backfill_item(row, reads.get(&row.clip_id), &clip.path) {
+                    backfill.push(item);
                 }
                 let sidecar = by_expected.get(&clip.path).or_else(|| by_clip_id.get(row.clip_id.as_str())).copied();
                 if let Some(sc) = sidecar
@@ -562,7 +555,7 @@ impl Indexer {
         // per clip: the first launch after the upgrade reads every clip's).
         let mut codecs: Vec<(String, String)> = Vec::new();
         let next = Mutex::new(0usize);
-        let (tx, rx) = std::sync::mpsc::channel::<(usize, HeaderInfo)>();
+        let (tx, rx) = std::sync::mpsc::channel::<(usize, HeaderInfo, bool)>();
         std::thread::scope(|s| {
             for _ in 0..BACKFILL_CONCURRENCY.min(items.len()) {
                 let tx = tx.clone();
@@ -576,14 +569,17 @@ impl Indexer {
                             i
                         };
                         let Some(item) = items.get(i) else { break };
-                        if tx.send((i, extract_info(Path::new(&item.path)))).is_err() {
+                        // A file that cannot be opened now (a volume going away) is not settled: it is read next pass.
+                        let readable = std::fs::File::open(&item.path).is_ok();
+                        let info = if readable { extract_info(Path::new(&item.path)) } else { HeaderInfo::NONE };
+                        if tx.send((i, info, readable)).is_err() {
                             break;
                         }
                     }
                 });
             }
             drop(tx);
-            for (i, info) in rx {
+            for (i, info, readable) in rx {
                 let Some(item) = items.get(i) else { continue };
                 if item.needs_duration
                     && let Some(d) = info.duration
@@ -591,7 +587,9 @@ impl Indexer {
                     let _ = self.db(|db| db.set_duration(&item.clip_id, Some(d)));
                     extracted += 1;
                 }
-                if item.needs_frame_rate {
+                // A rate or size never tried is written either way (0: tried, none, as Swift does); a 0 an older reader
+                // left is replaced only by a value.
+                if item.needs_frame_rate.wanted(info.fps.is_some()) {
                     let _ = self.db(|db| db.set_frame_rate(&item.clip_id, info.stored_fps()));
                     if info.fps.is_some() {
                         rates_found += 1;
@@ -599,7 +597,7 @@ impl Indexer {
                         rates_none += 1;
                     }
                 }
-                if item.needs_video_size {
+                if item.needs_video_size.wanted(info.size.is_some()) {
                     let (w, h) = info.stored_size();
                     let _ = self.db(|db| db.set_video_size(&item.clip_id, w, h));
                     if info.size.is_some() {
@@ -608,7 +606,8 @@ impl Indexer {
                         sizes_none += 1;
                     }
                 }
-                if item.needs_codec {
+                // The codec row, with today's reader generation, settles the content: every item read is recorded.
+                if readable {
                     codecs.push((item.clip_id.clone(), info.stored_codec()));
                     if info.codec.is_some() {
                         codecs_found += 1;
@@ -620,7 +619,7 @@ impl Indexer {
         });
         let _ = self.db(|db| db.set_codecs(&codecs));
         // Swift's lines count the items that needed a duration, rate or size (a codec-only item is not Swift's).
-        let n = items.iter().filter(|i| i.needs_duration || i.needs_frame_rate || i.needs_video_size).count();
+        let n = items.iter().filter(|i| i.needs_duration || i.needs_frame_rate.any() || i.needs_video_size.any()).count();
         if codecs_found + codecs_none > 0 {
             self.diag(format!("codec backfill under {folder_name}: codec={codecs_found} none={codecs_none} of {}", items.len()));
         }
@@ -704,9 +703,55 @@ struct BackfillItem {
     clip_id: String,
     path: String,
     needs_duration: bool,
-    needs_frame_rate: bool,
-    needs_video_size: bool,
-    needs_codec: bool,
+    needs_frame_rate: Need,
+    needs_video_size: Need,
+}
+
+/// Whether a backfill writes a rate or size.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Need {
+    No,
+    /// Never tried (NULL): written either way.
+    Untried,
+    /// An older reader found none (0): written only when today's finds one.
+    Retry,
+}
+
+impl Need {
+    fn of(stored: Option<f64>, retry: bool) -> Need {
+        match stored {
+            None => Need::Untried,
+            Some(v) if retry && v == 0.0 => Need::Retry,
+            Some(_) => Need::No,
+        }
+    }
+
+    fn wanted(self, found: bool) -> bool {
+        self == Need::Untried || (self == Need::Retry && found)
+    }
+
+    fn any(self) -> bool {
+        self != Need::No
+    }
+}
+
+/// What a cache-hit row's header read owes (MaCrate 0.18.2), or `None`: nothing. A content today's readers read
+/// ([`HeaderRead::settled`]) owes nothing, even without a length. Otherwise: a length, rate or size never tried; no
+/// codec recorded; an outdated label ([`HeaderRead::label_outdated`]); or a rate or size of 0 that an older reader (or
+/// Swift, without a codec row) left, which today's readers may find.
+fn backfill_item(row: &ClipRow, read: Option<&HeaderRead>, path: &str) -> Option<BackfillItem> {
+    if read.is_some_and(HeaderRead::settled) {
+        return None;
+    }
+    let item = BackfillItem {
+        clip_id: row.clip_id.clone(),
+        path: path.to_string(),
+        needs_duration: row.duration_sec.is_none(),
+        needs_frame_rate: Need::of(row.frame_rate, true),
+        needs_video_size: Need::of(row.video_width.map(|w| w as f64), true),
+    };
+    let label = read.is_none_or(HeaderRead::label_outdated);
+    (item.needs_duration || item.needs_frame_rate.any() || item.needs_video_size.any() || label).then_some(item)
 }
 
 /// `applySidecar(_:onto:)`: the fields the sidecar owns.
