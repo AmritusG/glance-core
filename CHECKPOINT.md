@@ -1,5 +1,15 @@
 # glance-core CHECKPOINT
 
+Wave: library-container-codecs (v0.9.11) — CLOSED 2026-12-08. Brief: ~/claude-handoffs/macrate-rs_2026-12-08_codec-labels-all-formats-and-tidy_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave: output-window-on-projector (v0.9.10, below).
+
+## DONE
+- CHANGE: DXVKit Plus v0.16.0 (container_codec); header::extract_info names MKV / WebM / AVI / MXF codecs (VideoCodec::Container); clip_codec.reader + schema::CODEC_READER = 1 (empty rows from older readers read once more). The source landed inside 0c014cf (v0.9.10, the other session's commit swept it; noted there and here); this commit: tests, version 0.9.11, handoff.
+- PROOF: codec_labels (20 container cases), codec_store blank_codecs_from_older_readers_are_read_once_more (negative control fails it). GATES: docs/data/library-container-codecs/gates.txt 6 / 6, tests 484 / 0 (GPU required; GLANCE_TESTFILES not set). HANDOFF: docs/handoffs/library-container-codecs.md.
+
+## NEXT
+- Push through tools/push-main.sh, CI green, tag v0.9.11; MaCrate 0.18.1 pins it.
+
+---
 Wave: output-window-on-projector (v0.9.10) — CLOSED 2026-12-08. Brief: ~/claude-handoffs/glance-core_2026-12-08_output-window-on-projector_brief.md (from ControlEhr). Machine: the home machine. Previous wave: library-codec-writes (v0.9.9, below).
 
 ## DONE

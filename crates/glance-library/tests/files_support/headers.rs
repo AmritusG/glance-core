@@ -342,7 +342,104 @@ pub fn codec_cases() -> Vec<(String, Vec<u8>, &'static str)> {
     out.push(("riff.avi".into(), [&b"RIFF"[..], &1000u32.to_le_bytes(), b"AVI LIST", &[0u8; 100]].concat(), ""));
     out.push(("ebml.mkv".into(), [&[0x1A, 0x45, 0xDF, 0xA3][..], &[0x9F; 60]].concat(), ""));
     out.push(("empty.mov".into(), Vec::new(), ""));
+    // MaCrate 0.18.1: Matroska / WebM, AVI and MXF name their codec in their headers (DXVKit Plus 0.16.0).
+    let bih = |cc: &[u8; 4]| [&40u32.to_le_bytes()[..], &[0u8; 12], cc, &[0u8; 20]].concat();
+    for (name, doctype, id, private, label) in [
+        ("vp9.webm", "webm", "V_VP9", Vec::new(), "VP9"),
+        ("av1.webm", "webm", "V_AV1", Vec::new(), "AV1"),
+        ("vp8.webm", "webm", "V_VP8", Vec::new(), "VP8"),
+        ("h264.mkv", "matroska", "V_MPEG4/ISO/AVC", Vec::new(), "H.264"),
+        ("hevc.mkv", "matroska", "V_MPEGH/ISO/HEVC", Vec::new(), "HEVC"),
+        ("prores.mkv", "matroska", "V_PRORES", b"apch".to_vec(), "ProRes 422 HQ"),
+        ("hap.mkv", "matroska", "V_MS/VFW/FOURCC", bih(b"Hap1"), "HAP"),
+        ("unknown-id.mkv", "matroska", "V_SOMETHING/NEW", Vec::new(), ""),
+    ] {
+        out.push((name.into(), mkv(doctype, id, &private), label));
+    }
+    for (name, cc, label) in [
+        ("h264.avi", b"H264", "H.264"),
+        ("mjpeg.avi", b"MJPG", "Motion JPEG"),
+        ("xvid.avi", b"XVID", "MPEG-4"),
+        ("hapq.avi", b"HapY", "HAP Q"),
+        ("dnxhd.avi", b"AVdn", "DNxHD"),
+        ("unknown.avi", b"ZZZZ", ""),
+    ] {
+        out.push((name.into(), avi(cc), label));
+    }
+    let label = |item: [u8; 4]| [0x06, 0x0E, 0x2B, 0x34, 0x04, 0x01, 0x01, 0x0D, 0x04, 0x01, 0x02, 0x02, item[0], item[1], item[2], item[3]];
+    for (name, item, want) in [
+        ("dnxhd.mxf", [0x71, 0x01, 0, 0], "DNxHD"),
+        ("dnxhr.mxf", [0x71, 0x24, 0, 0], "DNxHR"),
+        ("xdcam.mxf", [0x01, 0x04, 0x03, 0], "MPEG-2"),
+        ("avc-intra.mxf", [0x01, 0x32, 0x21, 0x01], "H.264"),
+        ("prores.mxf", [0x03, 0x06, 0x05, 0], "ProRes 4444"),
+        ("unknown.mxf", [0x7E, 0x01, 0, 0], ""),
+    ] {
+        out.push((name.into(), mxf(&label(item)), want));
+    }
     out
+}
+
+// MARK: - Matroska, AVI and MXF headers (RFC 8794 / RFC 9559, Microsoft's AVI RIFF reference, SMPTE ST 377-1)
+
+fn ebml(id: u32, body: &[u8]) -> Vec<u8> {
+    let mut v: Vec<u8> = id.to_be_bytes().iter().copied().skip_while(|&b| b == 0).collect();
+    v.push(0x01);
+    v.extend_from_slice(&(body.len() as u64).to_be_bytes()[1..]);
+    v.extend_from_slice(body);
+    v
+}
+
+/// A Matroska file with one video track (and an audio track before it).
+pub fn mkv(doctype: &str, codec_id: &str, private: &[u8]) -> Vec<u8> {
+    let header = ebml(0x1A45_DFA3, &ebml(0x4282, doctype.as_bytes()));
+    let audio = ebml(0xAE, &[ebml(0x83, &[2]), ebml(0x86, b"A_OPUS")].concat());
+    let mut video = [ebml(0x83, &[1]), ebml(0x86, codec_id.as_bytes())].concat();
+    if !private.is_empty() {
+        video.extend(ebml(0x63A2, private));
+    }
+    let tracks = ebml(0x1654_AE6B, &[audio, ebml(0xAE, &video)].concat());
+    let cluster = ebml(0x1F43_B675, &ebml(0xE7, &[0]));
+    [header, ebml(0x1853_8067, &[tracks, cluster].concat())].concat()
+}
+
+fn riff(id: &[u8; 4], body: &[u8]) -> Vec<u8> {
+    let mut v = id.to_vec();
+    v.extend((body.len() as u32).to_le_bytes());
+    v.extend_from_slice(body);
+    if body.len() % 2 == 1 {
+        v.push(0);
+    }
+    v
+}
+
+/// An AVI file with one video stream whose `biCompression` is `fourcc`.
+pub fn avi(fourcc: &[u8; 4]) -> Vec<u8> {
+    let strh = [&b"vids"[..], fourcc, &[0u8; 48]].concat();
+    let strf = [&40u32.to_le_bytes()[..], &[0u8; 12], fourcc, &[0u8; 20]].concat();
+    let strl = riff(b"LIST", &[&b"strl"[..], &riff(b"strh", &strh), &riff(b"strf", &strf)].concat());
+    let hdrl = riff(b"LIST", &[&b"hdrl"[..], &riff(b"avih", &[0u8; 56]), &strl].concat());
+    riff(b"RIFF", &[&b"AVI "[..], &hdrl, &riff(b"LIST", b"movi")].concat())
+}
+
+fn klv(key: [u8; 16], value: &[u8]) -> Vec<u8> {
+    let n = value.len() as u32;
+    [&key[..], &[0x83, (n >> 16) as u8, (n >> 8) as u8, n as u8], value].concat()
+}
+
+/// An MXF file whose CDCI descriptor's picture essence coding is `coding`.
+pub fn mxf(coding: &[u8; 16]) -> Vec<u8> {
+    let mut set = [&0x3C0Au16.to_be_bytes()[..], &16u16.to_be_bytes(), &[0x28; 16]].concat();
+    set.extend([&0x3201u16.to_be_bytes()[..], &16u16.to_be_bytes(), coding].concat());
+    let cdci = klv([0x06, 0x0E, 0x2B, 0x34, 0x02, 0x53, 0x01, 0x01, 0x0D, 0x01, 0x01, 0x01, 0x01, 0x01, 0x28, 0x00], &set);
+    let primer = klv([0x06, 0x0E, 0x2B, 0x34, 0x02, 0x05, 0x01, 0x01, 0x0D, 0x01, 0x02, 0x01, 0x01, 0x05, 0x01, 0x00], &[0, 0, 0, 0, 0, 0, 0, 18]);
+    let metadata = [primer, cdci].concat();
+    let mut pack = vec![0u8; 88];
+    pack[1] = 1;
+    pack[3] = 3;
+    pack[32..40].copy_from_slice(&(metadata.len() as u64).to_be_bytes());
+    let partition = klv([0x06, 0x0E, 0x2B, 0x34, 0x02, 0x05, 0x01, 0x01, 0x0D, 0x01, 0x02, 0x01, 0x01, 0x02, 0x04, 0x00], &pack);
+    [partition, metadata].concat()
 }
 
 /// Write every case into `dir` (created).

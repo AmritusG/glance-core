@@ -189,3 +189,96 @@ fn the_indexer_writes_new_clips_codecs_and_backfills_older_rows_once() {
     ix.handle_fs_event(std::slice::from_ref(&dir.0), std::slice::from_ref(&dir.0), &none);
     assert_eq!(diag(&events, "codec backfill").len(), 1);
 }
+
+/// (clip id, codec, reader) of every `clip_codec` row.
+fn codec_rows(s: &SharedStore) -> Vec<(String, String, i64)> {
+    let st = s.lock().unwrap();
+    let mut stmt = st.connection().prepare("SELECT clip_id, codec, reader FROM clip_codec ORDER BY clip_id").unwrap();
+    stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap().collect::<Result<Vec<_>, _>>().unwrap()
+}
+
+fn file_indexer(db: &Path) -> (Indexer, SharedStore, Arc<Mutex<Vec<IndexerEvent>>>) {
+    let s: SharedStore = Arc::new(Mutex::new(MetadataStore::open_with(Location::File(db.to_path_buf()), Box::new(Default::default)).unwrap()));
+    let events = Arc::new(Mutex::new(Vec::new()));
+    let e = events.clone();
+    let ix = Indexer::with(s.clone(), Arc::new(glance_library::hashing::HashingService::new()), Some(Arc::new(move |ev| e.lock().unwrap().push(ev))));
+    (ix, s, events)
+}
+
+#[test]
+fn blank_codecs_from_older_readers_are_read_once_more() {
+    let raw = std::env::temp_dir().join(format!("glance-library-codec-reread-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(raw.join("clips")).unwrap();
+    let root = Dir(std::fs::canonicalize(&raw).unwrap());
+    let dir = root.0.join("clips");
+    let db = root.0.join("library.sqlite");
+    let mut want = Vec::new();
+    for (name, bytes, label) in headers::codec_cases() {
+        let mut b = bytes.clone();
+        b.extend_from_slice(name.as_bytes());
+        std::fs::write(dir.join(&name), b).unwrap();
+        want.push((name.clone(), (!label.is_empty()).then(|| label.to_string())));
+    }
+    want.sort();
+    let none = HashSet::new();
+    let pass = |ix: &Indexer| ix.handle_fs_event(std::slice::from_ref(&dir), std::slice::from_ref(&dir), &none);
+
+    // The library as 0.18.0 left it: its own table (no `reader`), a label for every QuickTime clip and an empty
+    // label for every other file (0.18.0 read no Matroska / WebM, AVI or MXF codec).
+    {
+        let (ix, s, _) = file_indexer(&db);
+        pass(&ix);
+        let st = s.lock().unwrap();
+        st.connection()
+            .execute_batch(
+                "CREATE TABLE old AS SELECT clip_id, codec, updated_at FROM clip_codec;
+                 DROP TABLE clip_codec;
+                 CREATE TABLE clip_codec (clip_id TEXT PRIMARY KEY, codec TEXT NOT NULL, updated_at REAL NOT NULL);
+                 INSERT INTO clip_codec SELECT o.clip_id, CASE WHEN c.current_path LIKE '%.mov' THEN o.codec ELSE '' END, 0
+                   FROM old o JOIN clips c ON c.clip_id = o.clip_id;
+                 DROP TABLE old;",
+            )
+            .unwrap();
+    }
+    let blank_before: i64 = {
+        let c = rusqlite::Connection::open(&db).unwrap();
+        c.query_row("SELECT COUNT(*) FROM clip_codec WHERE codec = ''", [], |r| r.get(0)).unwrap()
+    };
+    let named_containers = want.iter().filter(|(n, l)| !n.ends_with(".mov") && l.is_some()).count();
+    assert!(named_containers >= 15, "{named_containers}");
+
+    // 0.18.1 opens it: one pass reads every empty row once more, names the containers, adds `reader`.
+    let (ix, s, events) = file_indexer(&db);
+    pass(&ix);
+    assert_eq!(labels(&s, &dir), want);
+    let lines = diag(&events, "codec backfill");
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    // (`of n` counts every backfill item: a row without a duration is retried on every pass, as in Swift.)
+    assert!(lines[0].contains(&format!("codec={named_containers} none={} of ", blank_before as usize - named_containers)), "{}", lines[0]);
+    let rows = codec_rows(&s);
+    assert!(rows.iter().all(|(_, c, r)| !c.is_empty() || *r == 1), "every empty row is today's: {rows:?}");
+    assert!(rows.iter().any(|(_, c, r)| !c.is_empty() && *r == 0), "a 0.18.0 label is kept, not read again");
+
+    // Read once: the next pass reads no header.
+    pass(&ix);
+    assert_eq!(diag(&events, "codec backfill").len(), 1);
+
+    // 0.18.0 writes into the 0.18.1 table (a downgrade, then back): its statement leaves `reader` at 0, so its empty
+    // row for the WebM is read again by 0.18.1, once.
+    let webm = s.lock().unwrap().fetch_all().unwrap().into_iter().find(|r| r.current_path.ends_with("/vp9.webm")).unwrap().clip_id;
+    s.lock()
+        .unwrap()
+        .connection()
+        .execute(
+            "INSERT INTO clip_codec (clip_id, codec, updated_at) VALUES (?, '', 0)
+             ON CONFLICT(clip_id) DO UPDATE SET codec = excluded.codec, updated_at = excluded.updated_at",
+            [&webm],
+        )
+        .unwrap();
+    s.lock().unwrap().connection().execute("UPDATE clip_codec SET reader = 0 WHERE clip_id = ?", [&webm]).unwrap();
+    pass(&ix);
+    let lines = diag(&events, "codec backfill");
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    assert!(lines[1].contains("codec=1 none=0 of "), "{}", lines[1]);
+    assert_eq!(labels(&s, &dir), want);
+}

@@ -1,0 +1,17 @@
+# glance-core v0.9.11 gates, the home machine, 2026-12-08 (GLANCE_REQUIRE_GPU=1; GLANCE_TESTFILES not set: the media tests skip)
+# cargo fmt --all --check; cargo clippy --workspace --all-targets --release -- -D warnings; cargo test --workspace --release --no-fail-fast; cargo deny check; cargo build --release; tools/path-guard.sh check
+FMT_OK
+CLIPPY_OK
+DENY_OK
+BUILD_OK
+GUARD_OK
+tests: passed 484 failed 0
+  test every_fixture_frame_equals_the_cpu_reference ... ok
+  test every_fixture_format_has_its_label ... ok
+  test the_label_is_the_previews ... ok
+  test the_folder_sort_orders_as_the_library_query ... ok
+  test the_sort_has_its_raw_value_and_name ... ok
+  test the_table_appears_only_when_a_codec_is_written ... ok
+  test the_codec_sort_groups_by_label_then_name_with_unknown_last ... ok
+  test the_indexer_writes_new_clips_codecs_and_backfills_older_rows_once ... ok
+  test blank_codecs_from_older_readers_are_read_once_more ... ok
