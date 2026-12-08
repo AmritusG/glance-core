@@ -1,14 +1,20 @@
 # glance-core CHECKPOINT
 
-Wave: output-window-on-projector-addendum (v0.9.12) — IN PROGRESS 2026-12-08. Brief: ~/claude-handoffs/glance-core_2026-12-08_output-window-on-projector-addendum_brief.md (from ControlEhr). Machine: the home machine. Built on v0.9.11 (main; v0.9.10 is under it). Previous wave: library-container-codecs (v0.9.11, below).
+Wave: output-window-on-projector-addendum (v0.9.12) — CLOSED 2026-12-08. Brief: ~/claude-handoffs/glance-core_2026-12-08_output-window-on-projector-addendum_brief.md (from ControlEhr). Machine: the home machine. Built on v0.9.11 (main; v0.9.10 is under it). Previous wave: library-container-codecs (v0.9.11, below).
 
 ## DONE
 - CHANGE: glance-platform place_show_window (animationBehavior None; setFrame:display: to CGDisplayBounds in AppKit coordinates, appkit_frame); glance-ui Output::open on macOS creates the window hidden, set_show_window, place_show_window, then shows it. Version 0.9.12.
 - PROOF: docs/data/output-window-on-projector-addendum/live.txt (snapshots.swift, fixed 20 ms schedule, gap median 20 ms, max 25). Projector (1x beside the 2x main panel): before (v0.9.11) 139 / 149 snapshots on the bounds, the opening zoom from (1743, 9) 1890 x 1182 and an overshoot to (1727, 0) 1922 x 1200 over the panel for 4 snapshots (~60-80 ms); after 150 / 150, 150 / 150, 151 / 151 from the first appearance. Panel (main, 33 pt menu bar): before 137 / 149 (overshoot (-1, -1) 1730 x 1119 onto the projector for 6 snapshots); after 149 / 149. Unit test: macos::tests::a_displays_bounds_turn_into_appkit_coordinates.
 - NOT REPRODUCED: the 33 pt menu-bar push with the v0.9.10 point request (before runs land at y = 0 once the zoom ends); NSScreen.screensHaveSeparateSpaces is false on this Mac, so the projector has no menu bar of its own. setFrame:display: covers that case by construction; not measured with separate Spaces on (it needs a logout).
+- SPACES SETTING: NSScreen.screensHaveSeparateSpaces = false read live on the home machine (the projector's visibleFrame equals its frame; the panel's leaves a 33 pt menu bar).
+- GATES: docs/data/output-window-on-projector-addendum/gates.txt 5 / 6, tests 484 / 1 (the known files_swift_parity, 182 of 183). HANDOFF: docs/handoffs/output-window-on-projector-addendum.md.
+- VERIFIER (cc-kit:verifier, after the push): 21 confirmed, 5 unproven (the full gates, release build of the live runs, Spaces setting, sweep and mailbox result, which it could not re-run or which came after), 3 wrong (the tag and the r2 note were named before they existed; this checkpoint's NEXT was stale): all three done since.
+- PUSHED a43f801 through tools/push-main.sh; CI on main green (lint, macos, windows; run 48120963821), path-guard green (runs 48120903770, 48120963897). Tag v0.9.12 (annotated) on a43f801, pushed.
+- CONTROLEHR NOTE: ~/claude-handoffs/ControlEhr_2026-12-08_note-from-glance-core_output-window-in-place-r2.md; the v0.9.10 note moved to ~/claude-handoffs/_superseded/.
+- SWEPT: freed_mb=3,900.2 trash_mb=0.0 (target/).
 
 ## NEXT
-- Gates (GLANCE_TESTFILES set, GLANCE_REQUIRE_GPU=1) -> docs/data/output-window-on-projector-addendum/gates.txt; handoff docs/handoffs/output-window-on-projector-addendum.md; commit; tools/push-main.sh; tag v0.9.12; ControlEhr note -r2 (the old one to ~/claude-handoffs/_superseded/); sweep --apply; mailbox result.
+- Nothing queued for this wave. ControlEhr drops controlehr_out::place, the placement in controlehr_native::windows and its NSAutomaticWindowAnimationsEnabled registration (and its Syphon flip, v0.9.8) when it bumps from v0.9.5. Open question for Amrit only if wanted: a run with "Displays have separate Spaces" on (needs a logout). Carried over: clipS_ProRes 4444.mov missing from the test media folder (Amrit's call).
 
 ---
 Wave: library-container-codecs (v0.9.11) — CLOSED 2026-12-08. Brief: ~/claude-handoffs/macrate-rs_2026-12-08_codec-labels-all-formats-and-tidy_brief.md (run from the macrate-rs session). Machine: the home machine. Previous wave: output-window-on-projector (v0.9.10, below).
